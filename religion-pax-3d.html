@@ -5,16 +5,28 @@
 #hud{position:fixed;inset:0;pointer-events:none;padding:14px;z-index:5}.title{font-weight:900;letter-spacing:.08em}.panel{margin-top:7px;max-width:560px;background:#081222d9;border:1px solid #ffffff22;border-radius:14px;padding:10px}.small{font-size:.85rem;color:#b8c5d5}.pill{display:inline-block;margin:5px 5px 0 0;padding:5px 8px;border-radius:999px;background:#ffffff14}
 #dialog{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(720px,92vw);padding:16px;border-radius:18px;background:#081222ee;border:1px solid #ffffff25;z-index:8;display:none}.dialog-name{font-weight:900;margin-bottom:5px}
 #intro{position:fixed;inset:0;background:#050914ef;display:grid;place-items:center;z-index:20;padding:22px}.card{width:min(760px,94vw);background:linear-gradient(145deg,#17263b,#0d1626);border:1px solid #ffffff22;border-radius:28px;padding:26px;box-shadow:0 30px 100px #000b}.card h1{font-size:clamp(2.2rem,8vw,4.8rem);line-height:.9;margin:0 0 14px}.card p{color:#c8d2df}.start{width:100%;border:0;border-radius:14px;padding:14px;background:#e6bb70;color:#15100a;font-weight:900;font-size:1rem}
+#loader{position:fixed;inset:0;background:#050914;display:grid;place-items:center;z-index:40}.loader-card{width:min(420px,86vw);text-align:center;padding:24px;border-radius:24px;background:#0d1626;border:1px solid #ffffff18;box-shadow:0 24px 80px #000b}.loader-card img{display:block;width:min(220px,70vw);height:auto;margin:0 auto 16px;border-radius:16px}.loader-text{font-weight:900;font-size:1.1rem}.loader-sub{margin-top:5px;color:#aab8ca;font-size:.88rem}.loader-error{color:#ffb4b4;font-weight:800}
 #controls{position:fixed;right:18px;bottom:18px;z-index:7;display:grid;grid-template-columns:repeat(3,52px);gap:7px}.ctrl{width:52px;height:52px;border-radius:16px;border:1px solid #ffffff22;background:#081222b8;color:#fff;font-size:22px;font-weight:900}.up{grid-column:2}.left{grid-column:1}.down{grid-column:2}.right{grid-column:3}.act{grid-column:3;grid-row:2}.quest{grid-column:1/3;grid-row:2;font-size:12px}
 @media(min-width:800px){#controls{opacity:.55}.quest{display:none}}
 </style></head>
 <body>
+<div id="loader" role="status" aria-live="polite"><div class="loader-card"><img src="static/chargement.gif" alt="Chargement de Religion Pax"><div class="loader-text">Chargement de la cité…</div><div class="loader-sub">Préparation du monde 3D</div></div></div>
 <div id="hud"><div class="title">RELIGION PAX — DONJON 1/4</div><div class="panel">Mission : <strong id="mission">Explore la cité et rencontre Noa.</strong><div><span class="pill">Quêtes : <span id="quests">0</span>/5</span><span class="pill">Objets : <span id="items">0</span>/4</span></div><div class="small">Déplacement : ZQSD / flèches · E pour parler ou agir · souris pour observer</div></div></div>
 <div id="dialog"><div class="dialog-name" id="dname"></div><div id="dtext"></div></div>
 <div id="controls"><button class="ctrl up" data-k="w">▲</button><button class="ctrl left" data-k="a">◀</button><button class="ctrl down" data-k="s">▼</button><button class="ctrl right" data-k="d">▶</button><button class="ctrl act" id="act">E</button><button class="ctrl quest" id="questBtn">QUÊTE</button></div>
 <div id="intro"><div class="card"><div class="title">LA CITÉ DES QUESTIONS</div><h1>DONJON JUIF<br>1 / 4</h1><p>Une première zone explorable de Religion Pax : un quartier 3D inspiré de la vie d'une communauté juive. Le héros observe, écoute et vérifie avant de tirer des conclusions.</p><p><strong>5 quêtes principales</strong> sont prévues pour ce donjon, avec des doubles quêtes facultatives comme le voleur masqué et les tenues drôles de Pourim.</p><p class="small">Les éléments religieux sont présentés comme des découvertes dans le jeu, sans prétendre représenter tous les Juifs ni toutes les pratiques.</p><button class="start" id="start">ENTRER DANS LA CITÉ</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/three@0.172.0/build/three.min.js'"></script>
 <script>
+const loaderEl=document.getElementById('loader');
+function finishLoading(){loaderEl.remove();}
+const threeScript=document.createElement('script');
+threeScript.src='https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.min.js';
+threeScript.onload=()=>bootGame();
+threeScript.onerror=()=>{
+  const card=loaderEl.querySelector('.loader-card');
+  card.innerHTML='<div class="loader-text loader-error">Impossible de charger le moteur 3D.</div><div class="loader-sub">Recharge la page pour réessayer.</div>';
+};
+document.head.appendChild(threeScript);
+function bootGame(){
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07101d);scene.fog=new THREE.Fog(0x07101d,18,65);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xbad7ff,0x18202d,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(8,14,7);sun.castShadow=true;scene.add(sun);
@@ -46,4 +58,6 @@ document.getElementById('questBtn').onclick=()=>say('Journal',mission.textConten
 document.getElementById('start').onclick=()=>{active=true;document.getElementById('intro').remove();updateQuest()};
 function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;if(active){movePlayer(dt);nearest();const target=new THREE.Vector3(player.position.x,2.8,player.position.z+6);camera.position.lerp(target,.09);camera.lookAt(player.position.x,1.1,player.position.z);npcs.forEach((n,i)=>n.position.y=Math.sin(t*.002+i)*.03);purimPieces.forEach((p,i)=>{if(p.visible)p.rotation.y+=dt*(1+i*.1)});renderer.render(scene,camera)}else{camera.position.set(0,10,20);camera.lookAt(0,0,0);renderer.render(scene,camera)}}loop(0);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+finishLoading();
+}
 </script></body></html>
