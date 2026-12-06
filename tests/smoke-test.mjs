@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 
 const html = fs.readFileSync(new URL('../religion-pax-3d.html', import.meta.url), 'utf8');
 const inlineScripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+const threeModulePath=new URL('../static/three.module.js',import.meta.url);
+const threeCorePath=new URL('../static/three.core.js',import.meta.url);
 for(const script of inlineScripts) new Function(script);
 
 const checks = [
@@ -11,7 +13,8 @@ const checks = [
   ['diagnostic démarrage', html.includes('ERR-JS-STARTUP') && html.includes('ERR-SCRIPT-NOT-EXECUTED') && html.includes('ERR-BOOT-TIMEOUT') && html.includes('window.__paxBoot.phase')],
   ['syntaxe JavaScript inline valide', inlineScripts.length >= 2],
   ['Three.js local', html.includes("./static/three.module.js?version=0.172.0")],
-  ['Three.js local diagnostic', html.includes('ERR-THREE-LOCAL')],
+  ['Three.js local diagnostic', html.includes('ERR-THREE-LOCAL') && html.includes('window.__paxBoot.finished=true;')],
+  ['Three.js core local', fs.existsSync(threeCorePath) && html.includes("./static/three.module.js?version=0.172.0")],
   ['Harmos héros', html.includes('Harmos') && html.includes('L’affaire Harmos')],
   ['confiance narrative', html.includes('relationship={trust:0') && html.includes('Confiance de Pax')],
   ['4 dungeons', (html.match(/name:'[^']+'/g) || []).length >= 4],
