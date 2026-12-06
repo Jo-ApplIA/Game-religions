@@ -27,6 +27,10 @@ const checks = [
   ['joystick tactile', html.includes('id="touchLook"') && html.includes('applyJoy') && html.includes("touchLook?.addEventListener('pointerdown'")],
   ['navigation relative caméra', html.includes("const worldX=inputX*cos+inputZ*sin") && html.includes("const worldZ=-inputX*sin+inputZ*cos")],
   ['interface immersive', html.includes('#lookHint') && html.includes('#crosshair') && html.includes('backdrop-filter:blur')],
+  ['maisons stylisées', html.includes('function house(') && html.includes('windowPanel') && html.includes('doorPanel') && html.includes('const awning')],
+  ['PNJ détaillés', html.includes('function npc(') && html.includes('const legL') && html.includes('const torso') && html.includes('const hair') && html.includes('isMarker')],
+  ['Harmos stylisé', html.includes('heroTunic') && html.includes('const cape=') && html.includes('heroBuckle')],
+
   ['witness declared before npcs', html.indexOf('const witness=') < html.indexOf('const npcs=')],
 ];
 
