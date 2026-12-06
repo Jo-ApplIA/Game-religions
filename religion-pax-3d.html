@@ -18,14 +18,26 @@
 <script>
 const loaderEl=document.getElementById('loader');
 function finishLoading(){loaderEl.remove();}
-const threeScript=document.createElement('script');
-threeScript.src='https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.min.js';
-threeScript.onload=()=>bootGame();
-threeScript.onerror=()=>{
-  const card=loaderEl.querySelector('.loader-card');
-  card.innerHTML='<div class="loader-text loader-error">Impossible de charger le moteur 3D.</div><div class="loader-sub">Recharge la page pour réessayer.</div>';
-};
-document.head.appendChild(threeScript);
+const threeSources=[
+  'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.172.0/three.min.js',
+  'https://unpkg.com/three@0.172.0/build/three.min.js',
+  'https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.min.js'
+];
+let threeIndex=0;
+function loadThree(){
+  const threeScript=document.createElement('script');
+  threeScript.src=threeSources[threeIndex];
+  threeScript.onload=()=>bootGame();
+  threeScript.onerror=()=>{
+    threeScript.remove();
+    threeIndex++;
+    if(threeIndex<threeSources.length){ loadThree(); return; }
+    const card=loaderEl.querySelector('.loader-card');
+    card.innerHTML='<div class="loader-text loader-error">Impossible de charger le moteur 3D.</div><div class="loader-sub">Les serveurs Three.js sont momentanément inaccessibles. Recharge la page pour réessayer.</div>';
+  };
+  document.head.appendChild(threeScript);
+}
+loadThree();
 function bootGame(){
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07101d);scene.fog=new THREE.Fog(0x07101d,18,65);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
@@ -42,7 +54,6 @@ const noa=npc(-3,4,0xd9b15f,'Noa','Bonjour ! Pour commencer, prépare la lumièr
 const sara=npc(5,-3,0x9eb7dd,'Sara','Ici, on aime poser des questions. Dans cette maison, plusieurs interprétations peuvent être discutées avec respect.');
 const eli=npc(-5,-10,0x78b78f,'Eli','La justice concerne aussi la dignité et l\'entraide. Trouve ce qui manque sur la place.');
 const purim=npc(6,5,0xc99bb7,'Mina — Pourim','Pssst ! J\'ai une double quête : quatre accessoires amusants sont cachés dans le quartier. Trouve-les !');
-const npcs=[noa,sara,eli,purim,witness];
 const itemData=[{x:-6,z:1,label:'bougie'},{x:4,z:8,label:'petit panier'},{x:-5,z:-2,label:'fragment de texte'},{x:8,z:-9,label:'jeton de justice'}];
 const items=[];itemData.forEach((v,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.35,.12,8,20),new THREE.MeshStandardMaterial({color:[0xe6bb70,0xd99bb7,0xb7d2ef,0x8dd39d][i],emissive:[0xe6bb70,0xd99bb7,0xb7d2ef,0x8dd39d][i],emissiveIntensity:.3}));m.position.set(v.x,.55,v.z);m.userData={...v,i};scene.add(m);items.push(m)});
 const purimPieces=[];[[-12,0],[12,0],[-13,-11],[13,-11]].forEach((p,i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.8,.35,.8),mat([0xf2c14e,0xd46a6a,0x7ab8d8,0x9bd18a][i]));m.position.set(p[0],.25,p[1]);m.userData={purim:i};scene.add(m);purimPieces.push(m)});
@@ -50,6 +61,7 @@ const prayerSpot=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,.12,32),mat
 const secretGate=box(0,-15,3,.6,3,0x2d3138);secretGate.userData={type:'secret',name:'Passage secret',txt:'Une porte discrète attend derrière la cité.'};secretGate.visible=false;
 const secretClue=new THREE.Mesh(new THREE.BoxGeometry(.6,.12,.9),mat(0xe4c56f));secretClue.position.set(0,.4,-16.2);secretClue.userData={type:'secretClue'};secretClue.visible=false;scene.add(secretClue);
 const witness=npc(12,-4,0xe29b6d,'Yann — témoin','J’ai vu une silhouette masquée passer près de la place. Si tu veux comprendre, observe les traces puis vérifie ce qu’on raconte.');
+const npcs=[noa,sara,eli,purim,witness];
 const quests={q1:false,q2:false,q3:false,q4:false,q5:false,purim:0,prayerReady:false,justiceFound:false};const theft={started:false,clues:0,maskFound:false,done:false};let active=false,near=null,move={w:false,a:false,s:false,d:false},last=performance.now();
 const mission=document.getElementById('mission'),questEl=document.getElementById('quests'),itemEl=document.getElementById('items'),hintEl=document.getElementById('interactionHint'),zoneEl=document.getElementById('zone');
 function say(name,text){document.getElementById('dname').textContent=name;document.getElementById('dtext').textContent=text;document.getElementById('dialog').style.display='block';setTimeout(()=>document.getElementById('dialog').style.display='none',4500)}
