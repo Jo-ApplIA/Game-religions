@@ -30,6 +30,9 @@ const checks = [
   ['maisons stylisées', html.includes('function house(') && html.includes('windowPanel') && html.includes('doorPanel') && html.includes('const awning')],
   ['PNJ détaillés', html.includes('function npc(') && html.includes('const legL') && html.includes('const torso') && html.includes('const hair') && html.includes('isMarker')],
   ['Harmos stylisé', html.includes('heroTunic') && html.includes('const cape=') && html.includes('heroBuckle')],
+  ['UI mobile compacte', html.includes('#hud{padding:10px 10px 0') && html.includes('#hud .small{display:none}') && html.includes('#dialog{left:10px;bottom:max(88px') && html.includes('#controls .ctrl{width:44px;height:44px')],
+  ['UI mobile très compacte', html.includes('@media(max-width:420px) and (max-height:760px)') && html.includes('#touchLook{width:86px;height:86px}')],
+
 
   ['witness declared before npcs', html.indexOf('const witness=') < html.indexOf('const npcs=')],
 ];
