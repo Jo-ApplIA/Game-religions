@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Les Gardiens du Lien — Le Pont impossible</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <header>
+      <p class="eyebrow">LES GARDIENS DU LIEN · PROTOTYPE</p>
+      <h1>Le Pont impossible</h1>
+      <p class="intro">Trois habitants. Trois morceaux du pont. Une seule façon d'avancer : <strong>écouter avant de choisir.</strong></p>
+      <div class="status" aria-live="polite">
+        <span>Confiance <b id="trust">0</b>/3</span>
+        <span>Pièces réunies <b id="parts">0</b>/3</span>
+      </div>
+    </header>
+
+    <section class="scene">
+      <div class="bridge">
+        <div class="cliff left">Village</div>
+        <div id="bridgePieces" class="bridge-pieces" aria-label="Pont en construction"></div>
+        <div class="cliff right">L'autre rive</div>
+      </div>
+
+      <div id="dialogue" class="dialogue">
+        <p class="speaker">Le carnet du héros</p>
+        <p>Un gouffre coupe le chemin. Trois habitants semblent savoir comment franchir la rivière. Va leur parler.</p>
+        <button data-start>Commencer les rencontres</button>
+      </div>
+
+      <div id="people" class="people" hidden></div>
+      <div id="message" class="message" aria-live="polite"></div>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
