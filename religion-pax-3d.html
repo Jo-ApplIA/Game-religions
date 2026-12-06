@@ -109,7 +109,22 @@ house(9,-5,7,6,0x6f7e68,0x39463d,0xc0e4f6,0x4a3634,1);
 house(-9,7,7,5,0x826b86,0x4c405a,0xe9c8dc,0x5a3c4b,1);
 house(9,7,7,5,0x66788a,0x354456,0xb9d8ed,0x3a4850,1);
 house(0,-8,8,5,0x61707a,0x303a47,0xd3e7f3,0x46525b,2);
-function npc(x,z,c,name,txt){const g=new THREE.Group();g.position.set(x,0,z);const b=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.75,5,10),mat(c));b.position.y=.85;g.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),mat(0xe5bd9d));h.position.y=1.7;g.add(h);g.userData={name,txt};scene.add(g);return g}
+function npc(x,z,c,name,txt){
+  const g=new THREE.Group();g.position.set(x,0,z);
+  const skin=mat(0xe8c0a3), cloth=mat(c), dark=mat(0x2a2630), hairMat=mat(0x362a25);
+  const legs=new THREE.Group();
+  const legL=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.5,4,8),dark),legR=legL.clone();
+  legL.position.set(-.17,.43,0);legR.position.set(.17,.43,0);legL.castShadow=legR.castShadow=true;legs.add(legL,legR);g.add(legs);
+  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.7,6,12),cloth);torso.position.y=1.05;torso.castShadow=true;g.add(torso);
+  const belt=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.11,16),mat(0x8f6c43));belt.position.y=.82;g.add(belt);
+  const armL=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.48,4,8),cloth),armR=armL.clone();armL.position.set(-.42,1.15,0);armR.position.set(.42,1.15,0);armL.rotation.z=-.12;armR.rotation.z=.12;armL.castShadow=armR.castShadow=true;g.add(armL,armR);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.31,16,12),skin);head.position.y=1.82;head.castShadow=true;g.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.32,16,10,0,Math.PI*2,0,Math.PI*.48),hairMat);hair.position.set(0,1.94,0);hair.scale.set(1.02,.9,1.02);g.add(hair);
+  const eyeMat=mat(0x151515);[-.1,.1].forEach(xx=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),eyeMat);e.position.set(xx,1.84,.29);g.add(e)});
+  const scarf=new THREE.Mesh(new THREE.TorusGeometry(.3,.045,6,18),mat(0xf0c46c));scarf.rotation.x=Math.PI/2;scarf.position.y=1.48;g.add(scarf);
+  const marker=new THREE.Mesh(new THREE.OctahedronGeometry(.13),mat(0xf2c66e));marker.position.y=2.35;marker.rotation.y=Math.PI/4;marker.userData.isMarker=true;g.add(marker);
+  g.userData={name,txt};scene.add(g);return g
+}
 const noa=npc(-3,4,0xd9b15f,'Noa','Bonjour ! Pour commencer, prépare la lumière du vendredi avec moi. Observe la place et trouve les deux petits objets nécessaires.');
 const sara=npc(5,-3,0x9eb7dd,'Sara','Ici, on aime poser des questions. Dans cette maison, plusieurs interprétations peuvent être discutées avec respect.');
 const eli=npc(-5,-10,0x78b78f,'Eli','La justice concerne aussi la dignité et l\'entraide. Trouve ce qui manque sur la place.');
