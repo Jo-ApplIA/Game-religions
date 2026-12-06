@@ -6,6 +6,8 @@ const html = fs.readFileSync(new URL('../religion-pax-3d.html', import.meta.url)
 const checks = [
   ['loader GIF', html.includes('static/chargement.gif')],
   ['Three.js fallback CDN', html.includes('cdnjs.cloudflare.com') && html.includes('unpkg.com') && html.includes('jsdelivr.net')],
+  ['Harmos héros', html.includes('Harmos') && html.includes('L’affaire Harmos')],
+  ['confiance narrative', html.includes('relationship={trust:0') && html.includes('Confiance de Pax')],
   ['4 dungeons', (html.match(/name:'[^']+'/g) || []).length >= 4],
   ['20 trials', (html.match(/\['[^']+','[^']+',\[/g) || []).length >= 20],
   ['dungeon map', html.includes('openDungeonMap') && html.includes('dungeonMap')],
