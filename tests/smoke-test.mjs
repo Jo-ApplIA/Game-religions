@@ -21,7 +21,12 @@ const checks = [
   ['20 trials', (html.match(/\['[^']+','[^']+',\[/g) || []).length >= 20],
   ['dungeon map', html.includes('openDungeonMap') && html.includes('dungeonMap')],
   ['ZQSD controls', html.includes('data-k="w"') && html.includes('data-k="a"') && html.includes('data-k="s"') && html.includes('data-k="d"')],
-  ['interaction key', html.includes("if(k==='e')interact()")],
+  ['interaction key', html.includes("if(e.key.toLowerCase()==='e')interact()")],
+  ['flèches directionnelles', html.includes("arrowup:'w'") && html.includes("arrowleft:'a'") && html.includes("arrowdown:'s'") && html.includes("arrowright:'d'")],
+  ['caméra souris', html.includes("cameraYaw") && html.includes("canvas.addEventListener('pointermove'") && html.includes("canvas.addEventListener('wheel'")],
+  ['joystick tactile', html.includes('id="touchLook"') && html.includes('applyJoy') && html.includes("touchLook?.addEventListener('pointerdown'")],
+  ['navigation relative caméra', html.includes("const worldX=inputX*cos+inputZ*sin") && html.includes("const worldZ=-inputX*sin+inputZ*cos")],
+  ['interface immersive', html.includes('#lookHint') && html.includes('#crosshair') && html.includes('backdrop-filter:blur')],
   ['witness declared before npcs', html.indexOf('const witness=') < html.indexOf('const npcs=')],
 ];
 
