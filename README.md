@@ -32,3 +32,16 @@ Puis ouvrir `http://localhost:8000`.
 - mobile-first ;
 - contenus religieux précis documentés et vérifiés avant intégration ;
 - les fonctionnalités expérimentales restent hors de `main` jusqu'à validation.
+
+
+## 🕊️ Religion Pax — prototype 3D
+
+Nouvelle direction du jeu : **Religion Pax**. Le prototype 3D commence par une crise fictive où quatre communautés — juive, chrétienne, musulmane et bouddhiste — s'accusent après une série d'incidents. Le héros ne tranche pas entre elles : il doit vérifier les faits, aider les habitants et restaurer quatre liens.
+
+Fichier expérimental : `religion-pax-3d.html`.
+
+- 3D WebGL avec Three.js
+- pensé mobile/tactile
+- aucune IA ni clé API côté joueur
+- accusations explicitement fictives, ne décrivant pas les religions réelles
+- branche bêta uniquement : `beta/religion-pax-3d-intro`
