@@ -62,6 +62,7 @@ async function loadThree(){
     bootGame(THREE);
   }catch(error){
     const detail=error&&error.stack?error.stack:String(error&&error.message?error.message:error);
+    window.__paxBoot.finished=true;
     window.__paxBoot.showError('ERR-THREE-LOCAL','Le moteur 3D local n’a pas pu être chargé.',detail);
   }
 }
