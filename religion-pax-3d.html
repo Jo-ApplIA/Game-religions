@@ -51,23 +51,14 @@ setTimeout(function(){
 <div id="dungeonMap"><div class="trial-title">Carte de Religion PAX</div><div id="dungeonCards"></div></div>
 <div id="controls"><button class="ctrl up" data-k="w">▲</button><button class="ctrl left" data-k="a">◀</button><button class="ctrl down" data-k="s">▼</button><button class="ctrl right" data-k="d">▶</button><button class="ctrl act" id="act">E</button><button class="ctrl quest" id="questBtn">QUÊTE</button></div>
 <div id="intro"><div class="card"><div class="title">LA CITÉ DES QUESTIONS</div><h1>HARMOS ACCUSÉ<br>1 / 4</h1><p>Harmos est accusé alors que les communautés de Pax commencent à se dresser les unes contre les autres. Pour prouver la vérité, il devra explorer, écouter, vérifier les rumeurs et montrer que personne ne peut construire la paix seul.</p><p><strong>5 quêtes principales</strong> sont prévues pour ce donjon, avec des doubles quêtes facultatives comme le voleur masqué et les tenues drôles de Pourim.</p><p class="small">Les éléments religieux sont présentés comme des découvertes dans le jeu, sans prétendre représenter tous les Juifs ni toutes les pratiques.</p><button class="start" id="start">ENTRER DANS LA CITÉ</button></div></div>
+<script src="static/three.local.js"></script>
 <script>
 const loaderEl=document.getElementById('loader');
+if(!window.THREE){window.__paxBoot.showError('ERR-THREE-LOCAL','Le fichier Three.js local n’a pas chargé.','static/three.local.js');}
+
 function finishLoading(){loaderEl.remove();}
-async function loadThree(){
-  window.__paxBoot.phase='D0 — chargement du moteur 3D local';
-  try{
-    const THREE=await import('./static/three.module.js?version=0.172.0');
-    window.__paxBoot.phase='D1 — moteur Three.js local chargé';
-    bootGame(THREE);
-  }catch(error){
-    const detail=error&&error.stack?error.stack:String(error&&error.message?error.message:error);
-    window.__paxBoot.showError('ERR-THREE-LOCAL','Le moteur 3D local n’a pas pu être chargé.',detail);
-  }
-}
-loadThree();
 function bootGame(THREE){
-window.__paxBoot.started=true;window.__paxBoot.phase='D1 — moteur Three.js chargé, création de la scène';
+window.__paxBoot.started=true;window.__paxBoot.phase='D1 — moteur Three.js local chargé';
 try{
 window.__paxBoot.phase='D1 — création de la scène';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07101d);scene.fog=new THREE.Fog(0x07101d,18,65);
