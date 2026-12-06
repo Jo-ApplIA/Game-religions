@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <title>Les Gardiens du Lien — Partie 1/20</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="game">
+  <header class="topbar">
+    <div><p class="eyebrow">LES GARDIENS DU LIEN · PARTIE 1/20</p><h1>Le Pont impossible</h1></div>
+    <button id="reset" class="ghost">Recommencer</button>
+  </header>
+
+  <section class="hud" aria-live="polite">
+    <span>🤝 Confiance <b id="trust">0</b></span>
+    <span>🧩 Contributions <b id="parts">0</b>/3</span>
+    <span>📖 Journal <b id="journal">0</b>/3</span>
+  </section>
+
+  <section class="scene">
+    <div class="bridge-wrap">
+      <div class="cliff">🏘️<small>Village</small></div>
+      <div class="bridge"><div id="bridgePieces"></div></div>
+      <div class="cliff">🌄<small>Autre rive</small></div>
+    </div>
+
+    <div id="dialogue" class="dialogue" aria-live="polite"></div>
+    <div id="choices" class="choices"></div>
+    <div id="people" class="people"></div>
+    <div id="message" class="message" aria-live="polite"></div>
+  </section>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
