@@ -3,7 +3,7 @@ name: Deploy game preview
 on:
   push:
     branches:
-      - feat/guardian-link-foundation
+      - main
   workflow_dispatch:
 
 permissions:
