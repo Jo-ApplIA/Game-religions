@@ -85,7 +85,17 @@ scene.add(new THREE.HemisphereLight(0xbad7ff,0x18202d,2));const sun=new THREE.Di
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});window.__paxBoot.phase='D3 — création du décor';
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(70,70),mat(0x263328));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const path=new THREE.Mesh(new THREE.PlaneGeometry(9,60),mat(0x6a6255));path.rotation.x=-Math.PI/2;path.position.y=.01;scene.add(path);
-const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.45,.9,6,12),mat(0xe4b66d));body.position.y=1;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.35,16,12),mat(0xf0c7a2));head.position.y=1.85;head.castShadow=true;player.add(head);scene.add(player);player.position.set(0,0,13);
+const player=new THREE.Group();
+const heroSkin=mat(0xf0c7a2),heroTunic=mat(0x4f78b9),heroDark=mat(0x263244),heroLeather=mat(0x6a4836),heroGold=mat(0xe4bf69);
+const heroBody=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.72,6,12),heroTunic);heroBody.position.y=1.08;heroBody.castShadow=true;player.add(heroBody);
+const heroHead=new THREE.Mesh(new THREE.SphereGeometry(.31,16,12),heroSkin);heroHead.position.y=1.87;heroHead.castShadow=true;player.add(heroHead);
+const heroHair=new THREE.Mesh(new THREE.SphereGeometry(.32,16,10,0,Math.PI*2,0,Math.PI*.48),mat(0x3a2a22));heroHair.position.y=1.99;heroHair.scale.set(1.02,.92,1.02);player.add(heroHair);
+const heroBootL=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.5,4,8),heroDark),heroBootR=heroBootL.clone();heroBootL.position.set(-.17,.43,.02);heroBootR.position.set(.17,.43,.02);heroBootL.castShadow=heroBootR.castShadow=true;player.add(heroBootL,heroBootR);
+const heroBelt=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.11,16),heroLeather);heroBelt.position.y=.79;player.add(heroBelt);
+const heroBuckle=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.08),heroGold);heroBuckle.position.set(0,.79,.32);player.add(heroBuckle);
+const cape=new THREE.Mesh(new THREE.CapsuleGeometry(.31,.65,5,8),mat(0x7d3850));cape.position.set(0,1.06,-.25);cape.rotation.x=-.08;player.add(cape);
+const eyeMat=mat(0x17202b);[-.1,.1].forEach(xx=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),eyeMat);e.position.set(xx,1.88,.29);player.add(e)});
+scene.add(player);player.position.set(0,0,13);
 function box(x,z,w,d,h,c,extra={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;if(extra.rotY)m.rotation.y=extra.rotY;scene.add(m);return m}
 function roof(x,z,w,d,c){const g=new THREE.Group();const r=1.05;const roofMat=mat(c);const left=new THREE.Mesh(new THREE.BoxGeometry(w*.74,.22,d+1),roofMat);const right=left.clone();left.position.set(-w*.18,3.35,0);right.position.set(w*.18,3.35,0);left.rotation.z=-Math.PI*.13;right.rotation.z=Math.PI*.13;left.castShadow=right.castShadow=true;g.add(left,right);g.position.set(x,0,z);scene.add(g);return g}
 function windowPanel(x,y,z,c){const frame=mat(0x2a2022),glass=mat(c);const g=new THREE.Group();const outer=new THREE.Mesh(new THREE.BoxGeometry(.78,.82,.08),frame);outer.castShadow=true;g.add(outer);const pane=new THREE.Mesh(new THREE.BoxGeometry(.58,.62,.09),glass);pane.position.z=-.055;g.add(pane);const mullion1=new THREE.Mesh(new THREE.BoxGeometry(.06,.68,.1),frame);const mullion2=new THREE.Mesh(new THREE.BoxGeometry(.68,.06,.1),frame);mullion1.position.z=-.11;mullion2.position.z=-.11;g.add(mullion1,mullion2);g.position.set(x,y,z);return g}
