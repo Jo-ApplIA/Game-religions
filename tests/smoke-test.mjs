@@ -7,7 +7,7 @@ for(const script of inlineScripts) new Function(script);
 
 const checks = [
   ['loader GIF', html.includes('static/chargement.gif')],
-  ['loader arrêté après démarrage 3D', html.includes('function bootGame(){\nwindow.__paxBoot.started=true') && html.includes('window.__paxBoot.finished=true;finishLoading();')],
+  ['loader arrêté après démarrage 3D', html.includes('function bootGame(THREE){\nwindow.__paxBoot.started=true') && html.includes('window.__paxBoot.finished=true;finishLoading();')],
   ['diagnostic démarrage', html.includes('ERR-JS-STARTUP') && html.includes('ERR-SCRIPT-NOT-EXECUTED') && html.includes('ERR-BOOT-TIMEOUT') && html.includes('window.__paxBoot.phase')],
   ['syntaxe JavaScript inline valide', inlineScripts.length >= 2],
   ['Three.js local', html.includes("./static/three.module.js?version=0.172.0")],
