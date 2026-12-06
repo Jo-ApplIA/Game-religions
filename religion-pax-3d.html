@@ -86,10 +86,30 @@ const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});window.__
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(70,70),mat(0x263328));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const path=new THREE.Mesh(new THREE.PlaneGeometry(9,60),mat(0x6a6255));path.rotation.x=-Math.PI/2;path.position.y=.01;scene.add(path);
 const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.45,.9,6,12),mat(0xe4b66d));body.position.y=1;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.35,16,12),mat(0xf0c7a2));head.position.y=1.85;head.castShadow=true;player.add(head);scene.add(player);player.position.set(0,0,13);
-function box(x,z,w,d,h,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
-function roof(x,z,w,d,c){const m=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.78,1.8,4),mat(c));m.position.set(x,3.8,z);m.rotation.y=Math.PI/4;m.scale.z=d/w;scene.add(m)}
-[[-9,-5,7,6,0x7d6a58],[9,-5,7,6,0x66745f],[-9,7,7,5,0x75657a],[9,7,7,5,0x68707d]].forEach(v=>{box(...v);roof(v[0],v[1],v[2],v[3],0x40394a)});
-box(0,-8,8,5,3,0x4c5a68);roof(0,-8,8,5,0x303a47);
+function box(x,z,w,d,h,c,extra={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;if(extra.rotY)m.rotation.y=extra.rotY;scene.add(m);return m}
+function roof(x,z,w,d,c){const g=new THREE.Group();const r=1.05;const roofMat=mat(c);const left=new THREE.Mesh(new THREE.BoxGeometry(w*.74,.22,d+1),roofMat);const right=left.clone();left.position.set(-w*.18,3.35,0);right.position.set(w*.18,3.35,0);left.rotation.z=-Math.PI*.13;right.rotation.z=Math.PI*.13;left.castShadow=right.castShadow=true;g.add(left,right);g.position.set(x,0,z);scene.add(g);return g}
+function windowPanel(x,y,z,c){const frame=mat(0x2a2022),glass=mat(c);const g=new THREE.Group();const outer=new THREE.Mesh(new THREE.BoxGeometry(.78,.82,.08),frame);outer.castShadow=true;g.add(outer);const pane=new THREE.Mesh(new THREE.BoxGeometry(.58,.62,.09),glass);pane.position.z=-.055;g.add(pane);const mullion1=new THREE.Mesh(new THREE.BoxGeometry(.06,.68,.1),frame);const mullion2=new THREE.Mesh(new THREE.BoxGeometry(.68,.06,.1),frame);mullion1.position.z=-.11;mullion2.position.z=-.11;g.add(mullion1,mullion2);g.position.set(x,y,z);scene.add(g);return g}
+function doorPanel(x,y,z,c){const g=new THREE.Group();const d=new THREE.Mesh(new THREE.BoxGeometry(.95,1.75,.12),mat(c));d.castShadow=true;g.add(d);const knob=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),mat(0xf1cf7c));knob.position.set(.28,0,.1);g.add(knob);g.position.set(x,y,z);scene.add(g);return g}
+function house(x,z,w,d,wall,roofColor,windowColor,accent,story=1){
+  const g=new THREE.Group();g.position.set(x,0,z);
+  const base=new THREE.Mesh(new THREE.BoxGeometry(w,d,2.7+story*.55),mat(wall));base.position.y=(2.7+story*.55)/2;base.castShadow=true;base.receiveShadow=true;g.add(base);
+  const roofTop=new THREE.Group();const rh=3.45+story*.55;const roofMat=mat(roofColor);
+  const a=new THREE.Mesh(new THREE.BoxGeometry(w*.78,.24,d+1.15),roofMat),b=a.clone();a.position.set(-w*.2,rh,0);b.position.set(w*.2,rh,0);a.rotation.z=-.15;b.rotation.z=.15;a.castShadow=b.castShadow=true;roofTop.add(a,b);g.add(roofTop);
+  const frontZ=-d/2-.08;
+  doorPanel(0,0.93,0,accent).position.z=frontZ;
+  const door=g.children[g.children.length-1];door.position.z=frontZ;
+  const wx=[-w*.28,w*.28];wx.forEach(xx=>{const win=windowPanel(0,0,0,windowColor);win.position.set(xx,1.65,frontZ-.08);g.add(win);});
+  const awning=new THREE.Mesh(new THREE.BoxGeometry(w*.82,.12,.55),mat(0xc8a66a));awning.position.set(0,3.05,frontZ-.25);awning.rotation.x=-.14;g.add(awning);
+  if(story>1){wx.forEach(xx=>{const win=windowPanel(0,0,0,0xb7d6ee);win.position.set(xx,3.35,frontZ-.08);g.add(win);});}
+  const chimney=box(x+w*.28,z+d*.05,.48,.48,1.15,0x4b4442);chimney.position.y+=2.9; // shared scene object for depth
+  const sign=new THREE.Mesh(new THREE.BoxGeometry(.72,.32,.08),mat(0x3a2a27));sign.position.set(0,2.45,frontZ-.16);g.add(sign);
+  scene.add(g);return g;
+}
+house(-9,-5,7,6,0x8e7561,0x4a3d45,0xf2cc84,0x5b3931,1);
+house(9,-5,7,6,0x6f7e68,0x39463d,0xc0e4f6,0x4a3634,1);
+house(-9,7,7,5,0x826b86,0x4c405a,0xe9c8dc,0x5a3c4b,1);
+house(9,7,7,5,0x66788a,0x354456,0xb9d8ed,0x3a4850,1);
+house(0,-8,8,5,0x61707a,0x303a47,0xd3e7f3,0x46525b,2);
 function npc(x,z,c,name,txt){const g=new THREE.Group();g.position.set(x,0,z);const b=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.75,5,10),mat(c));b.position.y=.85;g.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),mat(0xe5bd9d));h.position.y=1.7;g.add(h);g.userData={name,txt};scene.add(g);return g}
 const noa=npc(-3,4,0xd9b15f,'Noa','Bonjour ! Pour commencer, prépare la lumière du vendredi avec moi. Observe la place et trouve les deux petits objets nécessaires.');
 const sara=npc(5,-3,0x9eb7dd,'Sara','Ici, on aime poser des questions. Dans cette maison, plusieurs interprétations peuvent être discutées avec respect.');
