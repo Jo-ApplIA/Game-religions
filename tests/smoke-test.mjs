@@ -2,11 +2,14 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 const html = fs.readFileSync(new URL('../religion-pax-3d.html', import.meta.url), 'utf8');
+const inlineScripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(m=>m[1]);
+for(const script of inlineScripts) new Function(script);
 
 const checks = [
   ['loader GIF', html.includes('static/chargement.gif')],
   ['loader arrêté après démarrage 3D', html.includes('function bootGame(){\nwindow.__paxBoot.started=true') && html.includes('window.__paxBoot.finished=true;finishLoading();')],
   ['diagnostic démarrage', html.includes('ERR-JS-STARTUP') && html.includes('ERR-SCRIPT-NOT-EXECUTED') && html.includes('ERR-BOOT-TIMEOUT') && html.includes('window.__paxBoot.phase')],
+  ['syntaxe JavaScript inline valide', inlineScripts.length >= 2],
   ['Three.js fallback CDN', html.includes('cdnjs.cloudflare.com') && html.includes('unpkg.com') && html.includes('jsdelivr.net')],
   ['Harmos héros', html.includes('Harmos') && html.includes('L’affaire Harmos')],
   ['confiance narrative', html.includes('relationship={trust:0') && html.includes('Confiance de Pax')],
