@@ -41,6 +41,7 @@ function loadThree(){
 }
 loadThree();
 function bootGame(){
+try{
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07101d);scene.fog=new THREE.Fog(0x07101d,18,65);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xbad7ff,0x18202d,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(8,14,7);sun.castShadow=true;scene.add(sun);
@@ -119,5 +120,12 @@ document.getElementById('start').onclick=()=>{active=true;showHarmosStory();docu
 function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;if(active){movePlayer(dt);nearest();const target=new THREE.Vector3(player.position.x,2.8,player.position.z+6);camera.position.lerp(target,.09);camera.lookAt(player.position.x,1.1,player.position.z);npcs.forEach((n,i)=>n.position.y=Math.sin(t*.002+i)*.03);purimPieces.forEach((p,i)=>{if(p.visible)p.rotation.y+=dt*(1+i*.1)});renderer.render(scene,camera)}else{camera.position.set(0,10,20);camera.lookAt(0,0,0);renderer.render(scene,camera)}}loop(0);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 finishLoading();
+}catch(error){
+  console.error('Religion PAX — erreur au démarrage :',error);
+  const card=loaderEl.querySelector('.loader-card');
+  if(card){
+    card.innerHTML='<div class="loader-text loader-error">Le monde 3D n’a pas pu démarrer.</div><div class="loader-sub">Une erreur a interrompu le chargement. Ouvre la console pour le détail.</div>';
+  }
+}
 }
 </script></body></html>
