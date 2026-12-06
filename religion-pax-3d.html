@@ -10,7 +10,41 @@
 @media(min-width:800px){#controls{opacity:.55}.quest{display:none}}
 </style></head>
 <body>
-<div id="loader" role="status" aria-live="polite"><div class="loader-card"><img src="static/chargement.gif" alt="Chargement de Religion Pax"><div class="loader-text">Chargement de la cité…</div><div class="loader-sub">Préparation du monde 3D</div></div></div>
+<div id="loader" role="status" aria-live="polite">
+<script>
+window.__paxBoot={
+  started:false,
+  finished:false,
+  phase:'D0 — script principal non exécuté',
+  showError:function(code,message,detail){
+    const loader=document.getElementById('loader');
+    if(!loader)return;
+    const card=loader.querySelector('.loader-card');
+    if(!card)return;
+    card.innerHTML='<div class="loader-text loader-error">'+code+'</div><div class="loader-sub">'+message+'</div><pre style="margin:12px 0 0;text-align:left;white-space:pre-wrap;max-height:180px;overflow:auto;color:#f6caca;font-size:.75rem">'+String(detail||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))+'</pre>';
+  }
+};
+window.addEventListener('error',function(e){
+  if(window.__paxBoot && !window.__paxBoot.finished){
+    window.__paxBoot.showError('ERR-JS-STARTUP','Une erreur JavaScript empêche le jeu de démarrer.','Phase : '+window.__paxBoot.phase+'\nMessage : '+(e.message||'Erreur inconnue')+'\nLigne : '+(e.lineno||'?')+'\nColonne : '+(e.colno||'?')+'\nFichier : '+(e.filename||'?'));
+  }
+});
+window.addEventListener('unhandledrejection',function(e){
+  if(window.__paxBoot && !window.__paxBoot.finished){
+    const reason=e.reason&&e.reason.stack?e.reason.stack:String(e.reason||'Promesse rejetée');
+    window.__paxBoot.showError('ERR-PROMISE-STARTUP','Une promesse a échoué pendant le démarrage.',reason);
+  }
+});
+setTimeout(function(){
+  if(window.__paxBoot && !window.__paxBoot.finished){
+    window.__paxBoot.showError(
+      window.__paxBoot.started?'ERR-BOOT-TIMEOUT':'ERR-SCRIPT-NOT-EXECUTED',
+      window.__paxBoot.started?'Le démarrage du monde 3D dépasse 8 secondes.':'Le script principal ne s’est pas exécuté correctement.',
+      'Dernière phase : '+window.__paxBoot.phase
+    );
+  }
+},8000);
+</script><div class="loader-card"><img src="static/chargement.gif" alt="Chargement de Religion Pax"><div class="loader-text">Chargement de la cité…</div><div class="loader-sub">Préparation du monde 3D</div></div></div>
 <div id="hud"><div class="title">RELIGION PAX — DONJON 1/4</div><div class="panel" role="region" aria-label="Informations de mission">Mission : <strong id="mission">Explore la cité et rencontre Noa.</strong><div><span class="pill">Quêtes : <span id="quests">0</span>/5</span><span class="pill">Objets : <span id="items">0</span>/4</span><span class="pill">Zone : <span id="zone">Entrée de la cité</span></span></div><div class="small">Déplacement : ZQSD / flèches · E pour parler ou agir · souris pour observer</div><div id="interactionHint" class="small" aria-live="polite">Aucune interaction à proximité.</div></div></div>
 <div id="dialog"><div class="dialog-name" id="dname"></div><div id="dtext"></div></div>
 <div id="trialPanel" aria-live="polite"><div class="trial-title">Épreuve en cours</div><div id="trialText"></div><div id="trialChoices"></div></div>
@@ -41,11 +75,15 @@ function loadThree(){
 }
 loadThree();
 function bootGame(){
+window.__paxBoot.started=true;window.__paxBoot.phase='D1 — moteur Three.js chargé, création de la scène';
 try{
+window.__paxBoot.phase='D1 — création de la scène';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07101d);scene.fog=new THREE.Fog(0x07101d,18,65);
+window.__paxBoot.phase='D2 — création du renderer WebGL';
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xbad7ff,0x18202d,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(8,14,7);sun.castShadow=true;scene.add(sun);
-const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});const ground=new THREE.Mesh(new THREE.PlaneGeometry(70,70),mat(0x263328));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});window.__paxBoot.phase='D3 — création du décor';
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(70,70),mat(0x263328));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const path=new THREE.Mesh(new THREE.PlaneGeometry(9,60),mat(0x6a6255));path.rotation.x=-Math.PI/2;path.position.y=.01;scene.add(path);
 const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.45,.9,6,12),mat(0xe4b66d));body.position.y=1;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.35,16,12),mat(0xf0c7a2));head.position.y=1.85;head.castShadow=true;player.add(head);scene.add(player);player.position.set(0,0,13);
 function box(x,z,w,d,h,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
@@ -117,9 +155,10 @@ function movePlayer(dt){const dx=(move.d?1:0)-(move.a?1:0),dz=(move.s?1:0)-(move
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k in move)move[k]=true;if(k==='e')interact()});addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k in move)move[k]=false});document.querySelectorAll('.ctrl[data-k]').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();move[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>move[k]=false))});document.getElementById('act').onclick=interact;
 document.getElementById('questBtn').onclick=()=>say('Journal',mission.textContent);
 document.getElementById('start').onclick=()=>{active=true;showHarmosStory();document.getElementById('intro').remove();updateQuest();say('Journal','Entre dans la cité, observe les lieux et commence avec Noa.');};
+window.__paxBoot.phase='D4 — lancement de la boucle 3D';
 function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;if(active){movePlayer(dt);nearest();const target=new THREE.Vector3(player.position.x,2.8,player.position.z+6);camera.position.lerp(target,.09);camera.lookAt(player.position.x,1.1,player.position.z);npcs.forEach((n,i)=>n.position.y=Math.sin(t*.002+i)*.03);purimPieces.forEach((p,i)=>{if(p.visible)p.rotation.y+=dt*(1+i*.1)});renderer.render(scene,camera)}else{camera.position.set(0,10,20);camera.lookAt(0,0,0);renderer.render(scene,camera)}}loop(0);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-finishLoading();
+window.__paxBoot.phase='D5 — monde 3D prêt, arrêt du loader';window.__paxBoot.finished=true;finishLoading();
 }catch(error){
   console.error('Religion PAX — erreur au démarrage :',error);
   const card=loaderEl.querySelector('.loader-card');
