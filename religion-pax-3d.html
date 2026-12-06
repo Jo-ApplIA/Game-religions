@@ -54,27 +54,19 @@ setTimeout(function(){
 <script>
 const loaderEl=document.getElementById('loader');
 function finishLoading(){loaderEl.remove();}
-const threeSources=[
-  'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.172.0/three.min.js',
-  'https://unpkg.com/three@0.172.0/build/three.min.js',
-  'https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.min.js'
-];
-let threeIndex=0;
-function loadThree(){
-  const threeScript=document.createElement('script');
-  threeScript.src=threeSources[threeIndex];
-  threeScript.onload=()=>bootGame();
-  threeScript.onerror=()=>{
-    threeScript.remove();
-    threeIndex++;
-    if(threeIndex<threeSources.length){ loadThree(); return; }
-    const card=loaderEl.querySelector('.loader-card');
-    card.innerHTML='<div class="loader-text loader-error">Impossible de charger le moteur 3D.</div><div class="loader-sub">Les serveurs Three.js sont momentanément inaccessibles. Recharge la page pour réessayer.</div>';
-  };
-  document.head.appendChild(threeScript);
+async function loadThree(){
+  window.__paxBoot.phase='D0 — chargement du moteur 3D local';
+  try{
+    const THREE=await import('./static/three.module.js?version=0.172.0');
+    window.__paxBoot.phase='D1 — moteur Three.js local chargé';
+    bootGame(THREE);
+  }catch(error){
+    const detail=error&&error.stack?error.stack:String(error&&error.message?error.message:error);
+    window.__paxBoot.showError('ERR-THREE-LOCAL','Le moteur 3D local n’a pas pu être chargé.',detail);
+  }
 }
 loadThree();
-function bootGame(){
+function bootGame(THREE){
 window.__paxBoot.started=true;window.__paxBoot.phase='D1 — moteur Three.js chargé, création de la scène';
 try{
 window.__paxBoot.phase='D1 — création de la scène';
