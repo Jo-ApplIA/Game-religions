@@ -11,7 +11,7 @@ const checks = [
   ['dungeon map', html.includes('openDungeonMap') && html.includes('dungeonMap')],
   ['ZQSD controls', html.includes('data-k="w"') && html.includes('data-k="a"') && html.includes('data-k="s"') && html.includes('data-k="d"')],
   ['interaction key', html.includes("if(k==='e')interact()")],
-  ['witness declared before npcs', html.indexOf('const witness=') < html.indexOf('const npcs='),
+  ['witness declared before npcs', html.indexOf('const witness=') < html.indexOf('const npcs=')],
 ];
 
 for (const [name, ok] of checks) {
