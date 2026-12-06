@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101522">
+<title>Les Gardiens du Lien — Donjon du judaïsme</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1220;color:#f5f2ea;font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(980px,94vw);margin:auto;padding:22px 0 55px}.top{display:flex;justify-content:space-between;gap:15px;align-items:flex-start}.eyebrow{color:#aab8ca;font-size:.72rem;letter-spacing:.15em;margin:0}.top h1{font-size:clamp(2rem,7vw,4rem);line-height:1;margin:7px 0}.subtitle{color:#bdc7d5;max-width:720px}.reset{background:transparent;color:#b9c3d1;border:1px solid #3a465d;border-radius:10px;padding:8px 11px}.hud{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.hud span{background:#192235;border:1px solid #303d55;border-radius:999px;padding:7px 12px}.room{background:linear-gradient(145deg,#172238,#101827);border:1px solid #33425c;border-radius:24px;padding:22px;box-shadow:0 25px 70px #0007}.door{min-height:145px;border-radius:18px;background:radial-gradient(circle,#314766,#18243a 60%,#111827);display:grid;place-items:center;text-align:center;padding:20px;margin-bottom:18px}.door .sigil{font-size:3rem}.tag{color:#e6bc73;font-weight:800;letter-spacing:.04em}.story{background:#202b3e;border-radius:17px;padding:18px}.story h2{margin-top:0}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.choices button{border:0;border-radius:13px;padding:13px;background:#e4b66d;color:#18130c;font-weight:750;cursor:pointer}.choices button:hover{filter:brightness(1.08)}.progress{height:9px;background:#0d1320;border-radius:99px;margin:17px 0;overflow:hidden}.bar{height:100%;width:0;background:#d9aa5d;transition:.35s}.feedback{min-height:48px;color:#bcd8c5;margin-top:12px}.fact{margin-top:16px;padding:13px 15px;border-left:3px solid #d6aa63;background:#172235;color:#cbd4df}.fact strong{color:#f0c77e}.end{padding:10px 0}.end h2{color:#e7bc70}@media(max-width:700px){.choices{grid-template-columns:1fr}.top{align-items:center}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<div>
+<p class="eyebrow">LES GARDIENS DU LIEN · DONJON 01</p>
+<h1>Le Donjon des quatre questions</h1>
+<p class="subtitle">Une traversée en quatre longues épreuves pour découvrir quelques dimensions du judaïsme — sans transformer une tradition vivante en caricature.</p>
+</div>
+<button class="reset" id="reset">Recommencer</button>
+</header>
+<section class="hud"><span>🗝️ Épreuves <b id="done">0</b>/4</span><span>🤝 Lien <b id="link">0</b></span><span>📜 Carnet <b id="notes">0</b></span></section>
+<section class="room">
+<div class="door"><div><div class="sigil" id="icon">✦</div><div class="tag" id="roomName">Épreuve I</div><div id="roomHint">La voix et l'unité</div></div></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="story" id="story"></div>
+<div class="choices" id="choices"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<div class="fact" id="fact"></div>
+</section>
+</main>
+<script>
+const KEY="gardiens-donjon-judaisme-v1";
+const S={trial:0,step:0,done:0,link:0,notes:[]};
+const trials=[
+{icon:"✦",name:"Épreuve I — La voix et l'unité",hint:"Découvrir le Shema sans le réduire à un simple mot de passe",fact:"Le Shema est une affirmation centrale de l'unité de Dieu et occupe une place majeure dans la liturgie juive, notamment matin et soir. La manière de le vivre et de le prier peut varier selon les courants.",steps:[
+["Une porte s'ouvre. Une inscription te demande : « Que signifie l'unité ici ? »",["Que toutes les personnes doivent penser exactement pareil.","Affirmer l'unicité de Dieu et orienter sa vie vers cette foi.","Que toutes les différences entre les Juifs doivent disparaître."],1,"Tu distingues unité de Dieu et uniformité des personnes."],
+["Le gardien ajoute : « Et comment cette foi devient-elle une manière de vivre ? »",["Par une mémoire quotidienne, l'enseignement et la mise en pratique des commandements.","En gagnant un débat contre les autres religions.","En gardant cette idée secrète."],0,"Le jeu te pousse à relier croyance, transmission et pratique."],
+["Dernière serrure : deux personnages discutent. L'un connaît le Shema par cœur, l'autre apprend encore. Qui a le droit de poser des questions ?",["Seulement celui qui connaît déjà tout.","Personne : les questions sont interdites.","Les deux : l'étude et la transmission passent aussi par les questions."],2,"Tu viens de comprendre qu'apprendre n'est pas réservé aux experts."],
+["La porte demande enfin : « Que gardes-tu dans ton carnet ? »",["Une religion gagnante.","Une phrase : une foi peut être profondément affirmée sans mépriser celui qui croit autrement.","La preuve que toutes les religions sont identiques."],1,"Tu conserves une différence importante : respect ne signifie pas effacer les différences."]
+]},
+{icon:"☀️",name:"Épreuve II — Le septième jour",hint:"Entrer dans l'esprit du Shabbat",fact:"Shabbat va du vendredi soir au samedi soir. Pour beaucoup de Juifs, il est marqué par le repos, la prière, les repas, la famille et la communauté ; les pratiques concrètes diffèrent selon les personnes et les courants.",steps:[
+["La ville accélère. Une horloge magique te propose de tout faire avant la tombée du jour.",["Tout faire, même si les autres ont besoin de toi.","Chercher ce qui mérite d'être préparé puis accepter qu'un temps de repos commence.","Courir plus vite que tout le monde."],1,"Le repos n'est pas présenté comme de la paresse : il demande lui aussi une organisation."],
+["Le vendredi soir approche. Ton équipe veut continuer sa course.",["Forcer les autres à continuer.","Préparer ensemble ce qui doit l'être, puis faire place au temps de Shabbat.","Abandonner toute vie communautaire."],1,"Préparer puis ralentir devient une mécanique du donjon."],
+["Pendant le Shabbat, un PNJ te demande : « Quelle récompense dois-je obtenir pour avoir bien observé ce temps ? »",["Une médaille de meilleur pratiquant.","Le sentiment que le temps peut avoir une valeur qui ne dépend pas de la performance.","Des points de vitesse."],1,"Le jeu change de logique : tout n'est pas compétition ni rendement."],
+["La dernière porte te demande de choisir entre trois trésors.",["Une machine qui accélère toujours plus.","Un coffre rempli d'or.","Une table autour de laquelle les personnes peuvent se retrouver."],2,"Tu comprends pourquoi le Shabbat peut être vécu comme un temps consacré au repos, à la relation et au spirituel."]
+]},
+{icon:"📚",name:"Épreuve III — La maison des questions",hint:"Apprendre à étudier la Torah en acceptant la discussion",fact:"La Torah — les cinq livres de Moïse — est centrale dans le judaïsme. L'étude et l'interprétation ont une place importante dans les traditions rabbiniques, où le désaccord argumenté peut faire partie de l'apprentissage.",steps:[
+["Deux élèves proposent des interprétations différentes d'un même passage.",["Détruire l'avis de l'autre.","Écouter les arguments et chercher ce que chacun apporte.","Choisir automatiquement l'avis du plus âgé."],1,"Le désaccord devient une occasion d'apprendre plutôt qu'une bataille."],
+["Un troisième élève dit : « Je ne suis pas d'accord. » Que fais-tu ?",["Tu demandes : « Pourquoi ? Montre-moi ton raisonnement. »","Tu quittes immédiatement la salle.","Tu décides qu'il est forcément contre toi."],0,"Tu apprends une règle du donjon : comprendre avant de juger."],
+["Le maître donne deux réponses plausibles. Il refuse de dire laquelle rend l'autre inutile.",["Insister pour avoir un gagnant.","Accepter qu'une tradition d'étude puisse conserver une discussion ouverte.","Copier les deux sans les comprendre."],1,"Le jeu valorise l'étude et la nuance, pas le réflexe de vaincre."],
+["Pour ouvrir le coffre, tu dois choisir la bonne phrase.",["« Si nous sommes différents, nous ne pouvons rien apprendre. »","« Une question respectueuse peut rapprocher même quand les réponses diffèrent. »","« Le plus fort décide de la vérité. »"],1,"Le coffre contient une page du carnet : « Écouter l'argument de l'autre est déjà un acte de lien. »"]
+]},
+{icon:"⚖️",name:"Épreuve IV — La balance de la justice",hint:"Comprendre la tzedakah comme justice et responsabilité",fact:"Tzedakah est souvent traduite par « charité », mais le terme est lié à la justice et à la droiture. La tradition juive insiste aussi sur la dignité de la personne aidée et sur différentes formes d'aide.",steps:[
+["Tu disposes de dix pièces pour aider un village frappé par une pénurie. Un personnage refuse d'être humilié.",["Lui jeter les pièces devant tout le monde.","Chercher une aide qui respecte sa dignité.","Ne rien faire pour éviter le problème."],1,"Le jeu introduit une idée importante : la manière d'aider compte."],
+["Deuxième choix : une personne a besoin d'un outil pour travailler, une autre d'un repas aujourd'hui.",["Évaluer les besoins au lieu de choisir selon la popularité.","Donner tout au plus riche.","Tirer au sort sans regarder la situation."],0,"La justice demande du discernement, pas seulement de la générosité."],
+["Un marchand te propose de faire un don uniquement pour être applaudi.",["Accepter : les applaudissements sont le but.","Refuser toute aide.","Chercher une manière d'aider sans transformer la personne aidée en spectacle."],2,"Tu découvres une logique de dignité et de responsabilité."],
+["Dernière balance : quel trésor mérite de rester dans le donjon ?",["Un coffre qui se remplit à chaque fois qu'on humilie quelqu'un.","Une balance qui cherche justice et solidarité.","Une couronne pour celui qui donne le plus."],1,"La quatrième clé s'allume : le lien se construit aussi par la justice."]
+]}
+];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}}
+function $(s){return document.querySelector(s)}
+function render(){
+const t=trials[S.trial];
+$("#done").textContent=S.done;$("#link").textContent=S.link;$("#notes").textContent=S.notes.length;
+$("#icon").textContent=t.icon;$("#roomName").textContent=t.name;$("#roomHint").textContent=t.hint;
+$("#bar").style.width=Math.min(100,(S.step/4)*100)+"%";
+const step=t.steps[S.step];
+$("#story").innerHTML="<h2>"+(S.step+1)+"/4</h2><p>"+step[0]+"</p>";
+$("#choices").innerHTML=step[1].map((x,i)=>"<button data-i='"+i+"'>"+x+"</button>").join("");
+$("#feedback").textContent="";
+$("#fact").innerHTML="<strong>À retenir :</strong> "+t.fact;
+document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+}
+function answer(i){
+const step=trials[S.trial].steps[S.step];
+const correct=i===step[2];
+if(correct){S.link++;S.notes.push(trials[S.trial].name+":"+step[3]);$("#feedback").textContent="✓ "+step[3]}
+else $("#feedback").textContent="Pas tout à fait. Réfléchis à ce que cette scène cherche à montrer.";
+$("#choices").querySelectorAll("button").forEach(b=>b.disabled=true);
+setTimeout(()=>{if(correct){S.step++;if(S.step===4){S.done++;if(S.trial<3){S.trial++;S.step=0;save();render()}else{save();finish()}}else{save();render()}}},700);
+}
+function finish(){
+$("#bar").style.width="100%";$("#story").innerHTML="<div class='end'><h2>Les quatre clés sont réunies.</h2><p>Tu n'as pas « gagné » le judaïsme : tu as appris à entrer dans une tradition avec respect, à distinguer croyance, pratique, étude et justice, et à laisser une place à la diversité des personnes.</p><p><strong>Le carnet révèle un nouvel indice :</strong> quelqu'un, dans le monde du jeu, fabrique de fausses histoires sur les religions pour les opposer.</p><p>Les quatre clés forment le premier morceau du <strong>Lien</strong>.</p></div>";
+$("#choices").innerHTML="<button onclick='location.reload()'>Rejouer le donjon</button>";$("#feedback").textContent="🏆 Donjon terminé — 16 décisions parcourues.";$("#fact").innerHTML="<strong>Principe éditorial :</strong> le jeu présente le judaïsme comme une tradition diverse et vivante ; il ne demande pas au joueur d'imiter un rite sacré pour obtenir des points.";
+}
+$("#reset").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()};load();if(S.done===4)finish();else render();
+</script>
+</body>
+</html>
