@@ -28,6 +28,9 @@ Le héros peut être inspiré d'une sensibilité chrétienne, mais le jeu ne pr�
 19. **Le Conseil du Lien** — réunir toutes les personnes rencontrées et résoudre le conflit final.
 20. **Le Livre du Lien** — conclusion : chacun écrit une page ; l'unité n'efface pas les différences.
 
+## Donjons thématiques en préparation
+- **Donjon 01 — Judaïsme** : quatre épreuves longues sur le Shema, le Shabbat, l'étude de la Torah et la tzedakah/justice. Prototype jouable dans `donjon-judaisme.html`.
+
 ## Systèmes transversaux
 - confiance gagnée par les actes, pas par les combats ;
 - rumeurs séparées des témoignages directs ;
