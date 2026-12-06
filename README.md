@@ -3,7 +3,9 @@
 **Partie 1/20 : Le Pont impossible**
 
 ## 🎮 Essayer
-Le prototype est une page web sans dépendance ni API IA. Si GitHub Pages est activé, il sera servi par le workflow de déploiement. Sinon, le prototype peut être ouvert via un aperçu HTML externe avec le fichier `index.html`.
+**Aperçu immédiat :** https://htmlpreview.github.io/?https://github.com/Jo-ApplIA/Game-religions/blob/feat/guardian-link-foundation/index.html
+
+Le prototype est une page web sans dépendance ni API IA. GitHub Pages est aussi préparé via le workflow `.github/workflows/pages.yml` ; il faut simplement activer Pages dans les réglages du dépôt sur **Settings → Pages → Source: GitHub Actions**.
 
 ## Intention
 Le gameplay porte le message : le joueur ne peut progresser qu'en écoutant plusieurs personnes et en réunissant leurs contributions.
