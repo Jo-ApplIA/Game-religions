@@ -136,7 +136,7 @@ document.getElementById('start').onclick=()=>{active=true;showHarmosStory();docu
 window.__paxBoot.phase='D4 — lancement de la boucle 3D';
 function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;if(active){movePlayer(dt);nearest();const target=new THREE.Vector3(player.position.x,2.8,player.position.z+6);camera.position.lerp(target,.09);camera.lookAt(player.position.x,1.1,player.position.z);npcs.forEach((n,i)=>n.position.y=Math.sin(t*.002+i)*.03);purimPieces.forEach((p,i)=>{if(p.visible)p.rotation.y+=dt*(1+i*.1)});renderer.render(scene,camera)}else{camera.position.set(0,10,20);camera.lookAt(0,0,0);renderer.render(scene,camera)}}loop(0);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-window.__paxBoot.phase='D5 — monde 3D prêt, arrêt du loader';window.__paxBoot.finished=true;finishLoading();
+window.__paxBoot.phase='D5 — monde 3D prêt, arrêt du loader';window.__paxBoot.finished=true;window.__paxBoot.phase='D5 — monde 3D prêt, arrêt du loader';window.__paxBoot.finished=true;finishLoading();
 }catch(error){
   console.error('Religion PAX — erreur au démarrage :',error);
   const card=loaderEl.querySelector('.loader-card');
@@ -145,4 +145,5 @@ window.__paxBoot.phase='D5 — monde 3D prêt, arrêt du loader';window.__paxBoo
   }
 }
 }
+if(window.THREE){bootGame(window.THREE);}else{window.__paxBoot.showError('ERR-THREE-LOCAL','Le fichier Three.js local n’a pas chargé.','static/three.local.js');}
 </script></body></html>
