@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 const html = fs.readFileSync('religion-pax-3d.html', 'utf8');
-const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(m => m[1]);
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 
 assert.ok(scripts.length >= 2, 'Les scripts du jeu doivent être présents.');
 for (const [index, code] of scripts.entries()) {
@@ -35,7 +35,7 @@ for (const name of dungeonNames) {
 }
 
 // Every trial keeps three propositions; the renderer is responsible for shuffling them.
-const answerSets = (html.match(/\\],0\\]/g) || []).length;
+const answerSets = (html.match(/\],0\]/g) || []).length;
 assert.ok(answerSets >= 20, 'Les 20 épreuves doivent conserver trois propositions.');
 
 console.log('Religion PAX — tests OK');
