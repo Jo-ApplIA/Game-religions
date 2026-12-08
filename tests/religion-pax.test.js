@@ -24,6 +24,15 @@ assert.match(html, /DONJON TERMINÉ/);
 assert.doesNotMatch(html, /function openDungeonMap\(\)/);
 assert.match(html, /currentDungeon\+1.*\/4/);
 assert.match(html, /if\(currentDungeon<dungeons\.length-1\)playDungeonTransition\(currentDungeon\+1\)/);
+assert.match(html, /function applyDungeonLandscape\(index\)/);
+assert.match(html, /PAX_DUNGEON_LANDSCAPE/);
+assert.match(html, /baseHouses\.forEach\(h=>h\.visible=false\)/);
+assert.match(html, /index===0/);
+assert.match(html, /index===1/);
+assert.match(html, /index===2/);
+assert.match(html, /else\{/);
+assert.ok((html.match(/applyDungeonLandscape\(currentDungeon\)/g)||[]).length >= 2, 'Le paysage doit être appliqué au chargement et à chaque changement de donjon.');
+
 
 // The four dungeons must remain in their intended fixed order.
 const dungeonNames = ['Le judaïsme', 'L’islam', 'Le christianisme', 'Le bouddhisme'];
@@ -44,3 +53,4 @@ console.log('- sauvegarde localStorage: OK');
 console.log('- ordre fixe des 4 donjons: OK');
 console.log('- transition de fin vers le donjon suivant: OK');
 console.log('- propositions randomisées: OK');
+console.log('- paysages distincts par donjon: OK');

@@ -104,7 +104,7 @@ function bootGame(THREE){
 window.__paxBoot.started=true;window.__paxBoot.phase='D1 — moteur Three.js chargé, création de la scène';
 try{
 window.__paxBoot.phase='D1 — création de la scène';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x07101d);scene.fog=new THREE.Fog(0x07101d,18,65);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x07101d);scene.fog=new THREE.Fog(0x07101d,16,62);
 window.__paxBoot.phase='D2 — création du renderer WebGL';
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xbad7ff,0x18202d,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(8,14,7);sun.castShadow=true;scene.add(sun);
@@ -126,8 +126,9 @@ function box(x,z,w,d,h,c,extra={}){const m=new THREE.Mesh(new THREE.BoxGeometry(
 function roof(x,z,w,d,c){const g=new THREE.Group();const r=1.05;const roofMat=mat(c);const left=new THREE.Mesh(new THREE.BoxGeometry(w*.74,.22,d+1),roofMat);const right=left.clone();left.position.set(-w*.18,3.35,0);right.position.set(w*.18,3.35,0);left.rotation.z=-Math.PI*.13;right.rotation.z=Math.PI*.13;left.castShadow=right.castShadow=true;g.add(left,right);g.position.set(x,0,z);scene.add(g);return g}
 function windowPanel(x,y,z,c){const frame=mat(0x2a2022),glass=mat(c);const g=new THREE.Group();const outer=new THREE.Mesh(new THREE.BoxGeometry(.78,.82,.08),frame);outer.castShadow=true;g.add(outer);const pane=new THREE.Mesh(new THREE.BoxGeometry(.58,.62,.09),glass);pane.position.z=-.055;g.add(pane);const mullion1=new THREE.Mesh(new THREE.BoxGeometry(.06,.68,.1),frame);const mullion2=new THREE.Mesh(new THREE.BoxGeometry(.68,.06,.1),frame);mullion1.position.z=-.11;mullion2.position.z=-.11;g.add(mullion1,mullion2);g.position.set(x,y,z);return g}
 function doorPanel(x,y,z,c){const g=new THREE.Group();const d=new THREE.Mesh(new THREE.BoxGeometry(.95,1.75,.12),mat(c));d.castShadow=true;g.add(d);const knob=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),mat(0xf1cf7c));knob.position.set(.28,0,.1);g.add(knob);g.position.set(x,y,z);return g}
+const baseHouses=[];
 function house(x,z,w,d,wall,roofColor,windowColor,accent,story=1){
-  const g=new THREE.Group();g.position.set(x,0,z);
+  const g=new THREE.Group();g.position.set(x,0,z);g.userData.baseHouse=true;baseHouses.push(g);
   const base=new THREE.Mesh(new THREE.BoxGeometry(w,d,2.7+story*.55),mat(wall));base.position.y=(2.7+story*.55)/2;base.castShadow=true;base.receiveShadow=true;g.add(base);
   const roofTop=new THREE.Group();const rh=3.45+story*.55;const roofMat=mat(roofColor);
   const a=new THREE.Mesh(new THREE.BoxGeometry(w*.78,.24,d+1.15),roofMat),b=a.clone();a.position.set(-w*.2,rh,0);b.position.set(w*.2,rh,0);a.rotation.z=-.15;b.rotation.z=.15;a.castShadow=b.castShadow=true;roofTop.add(a,b);g.add(roofTop);
@@ -145,6 +146,91 @@ house(9,-5,7,6,0x6f7e68,0x39463d,0xc0e4f6,0x4a3634,1);
 house(-9,7,7,5,0x826b86,0x4c405a,0xe9c8dc,0x5a3c4b,1);
 house(9,7,7,5,0x66788a,0x354456,0xb9d8ed,0x3a4850,1);
 house(0,-8,8,5,0x61707a,0x303a47,0xd3e7f3,0x46525b,2);
+
+const landscape=new THREE.Group();landscape.name='PAX_DUNGEON_LANDSCAPE';scene.add(landscape);
+function clearLandscape(){while(landscape.children.length)landscape.remove(landscape.children[0]);}
+function pillar(x,z,h,c){
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,h,10),mat(c));m.position.set(x,h/2,z);m.castShadow=true;landscape.add(m);return m;
+}
+function tree(x,z,leaf=0x456b42,trunk=0x5b402c,scale=1){
+  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,1.25,8),mat(trunk));t.position.y=.62;t.castShadow=true;g.add(t);
+  const c=new THREE.Mesh(new THREE.SphereGeometry(.7,10,8),mat(leaf));c.position.y=1.45;c.castShadow=true;g.add(c);
+  const c2=c.clone();c2.scale.set(.72,.72,.72);c2.position.set(.45,1.7,.1);g.add(c2);
+  landscape.add(g);return g;
+}
+function lantern(x,z,c=0xe6b85d){
+  const g=new THREE.Group();g.position.set(x,0,z);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,1.7,8),mat(0x28252a));pole.position.y=.85;g.add(pole);
+  const glow=new THREE.Mesh(new THREE.OctahedronGeometry(.2),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.2,roughness:.5}));glow.position.y=1.55;g.add(glow);
+  landscape.add(g);return g;
+}
+function dome(x,z,r,c){
+  const g=new THREE.Group();g.position.set(x,0,z);
+  const d=new THREE.Mesh(new THREE.SphereGeometry(r,20,12,0,Math.PI*2,0,Math.PI/2),mat(c));d.position.y=r*.82;d.scale.y=.8;d.castShadow=true;g.add(d);
+  const fin=new THREE.Mesh(new THREE.ConeGeometry(.09,.5,8),mat(0xe4c56f));fin.position.y=r*1.65;g.add(fin);
+  landscape.add(g);return g;
+}
+function temple(x,z,w,d,h,wall,roof){
+  const g=new THREE.Group();g.position.set(x,0,z);
+  const base=new THREE.Mesh(new THREE.BoxGeometry(w,d,h),mat(wall));base.position.y=h/2;base.castShadow=true;g.add(base);
+  const r=new THREE.Mesh(new THREE.ConeGeometry(w*.72,h*.45,4),mat(roof));r.position.y=h+h*.22;r.rotation.y=Math.PI/4;r.castShadow=true;g.add(r);
+  const door=new THREE.Mesh(new THREE.BoxGeometry(w*.22,.95,.08),mat(0x3a2925));door.position.set(0,.48,-d/2-.05);g.add(door);
+  landscape.add(g);return g;
+}
+function arch(x,z,w,h,c=0xb99b72){
+  const g=new THREE.Group();g.position.set(x,0,z);
+  const left=new THREE.Mesh(new THREE.BoxGeometry(.35,h,.4),mat(c)),right=left.clone();
+  left.position.set(-w/2,.5*h,0);right.position.set(w/2,.5*h,0);
+  const top=new THREE.Mesh(new THREE.TorusGeometry(w/2,.18,8,20,Math.PI),mat(c));top.rotation.z=Math.PI;top.position.y=h;
+  g.add(left,right,top);landscape.add(g);return g;
+}
+function mountain(x,z,w,h,c){
+  const m=new THREE.Mesh(new THREE.ConeGeometry(w,h,5),mat(c));m.position.set(x,h/2,z);m.rotation.y=.3;m.castShadow=true;landscape.add(m);return m;
+}
+function applyDungeonLandscape(index){
+  clearLandscape();
+  baseHouses.forEach(h=>h.visible=false);
+  const gc=ground.material.color,pc=path.material.color;
+  const set=(bg,fog,groundColor,pathColor)=>{
+    scene.background.setHex(bg);scene.fog.color.setHex(fog);gc.setHex(groundColor);pc.setHex(pathColor);
+  };
+  if(index===0){
+    // Jérusalem / Méditerranée orientale : pierre, oliviers, ruelles et lumière de Shabbat.
+    set(0x07121d,0x0b1720,0x4c4a43,0x82735d);
+    sun.position.set(-10,16,5);sun.color.setHex(0xffefd0);sun.intensity=2.0;
+    for(let i=0;i<7;i++)tree(-14+i*4,-11+(i%2)*2,0x5f7046,0x5b432c,.9);
+    for(let i=0;i<5;i++)lantern(-14+i*7,8,0xe7bd65);
+    for(let i=0;i<4;i++)arch(-13+i*8,-2,2.4,2.8,0xb7a27e);
+    temple(0,-13,6,4,2.5,0xb9a98c,0x6f6250);
+  }else if(index===1){
+    // Grande ville de pèlerinage inspirée du Moyen-Orient : cour, minaret, palmiers et lanternes.
+    set(0x1b1020,0x281a1d,0x70553f,0x9a7954);
+    sun.position.set(10,18,-8);sun.color.setHex(0xffd39b);sun.intensity=2.25;
+    for(let i=0;i<6;i++)tree(-14+i*5,-12+(i%3)*2,0x3f754e,0x65472f,1);
+    dome(0,-10,2.5,0x5b6e87);pillar(4,-10,7,0xb39a74);dome(4,-10,1.05,0x5f7893);
+    for(let i=0;i<8;i++)lantern(-15+(i%4)*10,-2+Math.floor(i/4)*7,0xf2bd61);
+    for(let i=0;i<3;i++)arch(-12+i*12,6,3,3.2,0xb68b63);
+  }else if(index===2){
+    // Village européen : place pavée, petite église, clocher et vergers.
+    set(0x101a24,0x17232b,0x4a514c,0x766b5b);
+    sun.position.set(-6,18,10);sun.color.setHex(0xfff0cf);sun.intensity=2.15;
+    for(let i=0;i<8;i++)tree(-15+(i%4)*10,-12+Math.floor(i/4)*18,0x416b46,0x55402d,1.05);
+    temple(0,-10,7,5,3.2,0xc3b7a3,0x5b5960);
+    const tower=new THREE.Mesh(new THREE.BoxGeometry(1.3,5.2,1.3),mat(0xb7ad9c));tower.position.set(3.2,2.6,-10);tower.castShadow=true;landscape.add(tower);
+    const spire=new THREE.Mesh(new THREE.ConeGeometry(.95,2.1,4),mat(0x4c4a51));spire.position.set(3.2,6.2,-10);spire.rotation.y=Math.PI/4;landscape.add(spire);
+    for(let i=0;i<5;i++)lantern(-13+i*6,7,0xe7c477);
+  }else{
+    // Paysage asiatique de montagne : monastère, lotus, pins et montagnes.
+    set(0x071728,0x10243a,0x3d5548,0x76695a);
+    sun.position.set(7,20,-2);sun.color.setHex(0xd9e8ff);sun.intensity=1.9;
+    mountain(-13,-12,8,9,0x263e50);mountain(13,-15,10,12,0x30485a);mountain(0,-22,14,15,0x21384b);
+    for(let i=0;i<7;i++)tree(-15+i*5,-5+(i%2)*4,0x2d5945,0x493a2a,.9);
+    temple(0,-11,7,5,3.1,0x9b7c63,0x3b5547);
+    for(let i=0;i<6;i++)lantern(-12+i*5,4,0xdba95b);
+    for(let i=0;i<4;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.6,.7,.08,16),mat(0x4e7892));l.position.set(-9+i*6,.08,-3+(i%2)*3);landscape.add(l);}
+  }
+}
 function npc(x,z,c,name,txt){
   const g=new THREE.Group();g.position.set(x,0,z);
   const skin=mat(0xe8c0a3), cloth=mat(c), dark=mat(0x2a2630), hairMat=mat(0x362a25);
@@ -238,6 +324,7 @@ function shuffleOptions(options){
 function enterDungeon(index){
   currentDungeon=Math.max(0,Math.min(dungeons.length-1,index));
   refreshTrialData();
+  applyDungeonLandscape(currentDungeon);
   Object.keys(quests).forEach(k=>{if(/^q[1-5]$/.test(k))quests[k]=false});
   quests.justiceFound=false;quests.prayerReady=false;quests.purim=0;
   theft.started=false;theft.clues=0;theft.maskFound=false;theft.done=false;
@@ -367,6 +454,7 @@ touchLook?.addEventListener('pointercancel',resetJoy);
 window.addEventListener('blur',()=>{move.w=move.a=move.s=move.d=false;dragging=false;resetJoy()});
 document.getElementById('questBtn').onclick=()=>say('Journal',mission.textContent);
 restoreProgress();
+applyDungeonLandscape(currentDungeon);
 refreshTrialData();
 updateQuest();
 document.getElementById('endingReplay').onclick=()=>{clearProgress();location.reload()};
