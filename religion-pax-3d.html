@@ -229,7 +229,13 @@ const canvas=renderer.domElement;
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){dragging=true;lastPointerX=e.clientX;lastPointerY=e.clientY;canvas.setPointerCapture?.(e.pointerId)}});
 canvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;lastPointerX=e.clientX;lastPointerY=e.clientY;cameraYaw-=dx*.0065;cameraPitch=clamp(cameraPitch-dy*.006,.10,1.32)});
 canvas.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'){dragging=false;canvas.releasePointerCapture?.(e.pointerId)}});
-canvas.addEventListener('pointercancel',()=>dragging=false);\nconst touchCamera=document.getElementById('touchCamera');\nlet lookPointer=null,lookX=0,lookY=0;\ntouchCamera?.addEventListener('pointerdown',e=>{lookPointer=e.pointerId;lookX=e.clientX;lookY=e.clientY;touchCamera.setPointerCapture?.(e.pointerId);e.preventDefault()});\ntouchCamera?.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;const dx=e.clientX-lookX,dy=e.clientY-lookY;lookX=e.clientX;lookY=e.clientY;cameraYaw-=dx*.008;cameraPitch=clamp(cameraPitch-dy*.008,.10,1.32);e.preventDefault()});\n['pointerup','pointercancel','pointerleave'].forEach(ev=>touchCamera?.addEventListener(ev,()=>{lookPointer=null}));\n
+canvas.addEventListener('pointercancel',()=>dragging=false);
+const touchCamera=document.getElementById('touchCamera');
+let lookPointer=null,lookX=0,lookY=0;
+touchCamera?.addEventListener('pointerdown',e=>{lookPointer=e.pointerId;lookX=e.clientX;lookY=e.clientY;touchCamera.setPointerCapture?.(e.pointerId);e.preventDefault()});
+touchCamera?.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;const dx=e.clientX-lookX,dy=e.clientY-lookY;lookX=e.clientX;lookY=e.clientY;cameraYaw-=dx*.008;cameraPitch=clamp(cameraPitch-dy*.008,.10,1.32);e.preventDefault()});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>touchCamera?.addEventListener(ev,()=>{lookPointer=null}));
+
 canvas.addEventListener('wheel',e=>{cameraDistance=clamp(cameraDistance+e.deltaY*.008,3.8,10);e.preventDefault()},{passive:false});
 
 const touchLook=document.getElementById('touchLook'),stick=touchLook?.querySelector('.stick');
