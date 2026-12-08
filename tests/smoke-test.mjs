@@ -20,6 +20,8 @@ const checks = [
   ['4 dungeons', (html.match(/name:'[^']+'/g) || []).length >= 4],
   ['20 trials', (html.match(/\['[^']+','[^']+',\[/g) || []).length >= 20],
   ['dungeon map', html.includes('openDungeonMap') && html.includes('dungeonMap')],
+  ['4 religions sélectionnables', html.includes("dungeons.forEach((d,i)=>") && html.includes("b.disabled=false") && html.includes("document.querySelector('.title').textContent='RELIGION PAX — DONJON '+(i+1)+'/4'")],
+  ['boutons des quatre religions actifs', !html.includes("b.disabled=i>currentDungeon")],
   ['ZQSD controls', html.includes('data-k="w"') && html.includes('data-k="a"') && html.includes('data-k="s"') && html.includes('data-k="d"')],
   ['interaction key', html.includes("if(e.key.toLowerCase()==='e')interact()")],
   ['flèches directionnelles', html.includes("arrowup:'w'") && html.includes("arrowleft:'a'") && html.includes("arrowdown:'s'") && html.includes("arrowright:'d'")],
