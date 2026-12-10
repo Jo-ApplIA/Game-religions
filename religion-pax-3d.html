@@ -148,7 +148,7 @@ house(9,7,7,5,0x66788a,0x354456,0xb9d8ed,0x3a4850,1);
 house(0,-8,8,5,0x61707a,0x303a47,0xd3e7f3,0x46525b,2);
 
 const landscape=new THREE.Group();landscape.name='PAX_DUNGEON_LANDSCAPE';scene.add(landscape);
-function clearLandscape(){while(landscape.children.length)landscape.remove(landscape.children[0]);}
+function clearLandscape(){while(landscape.children.length)landscape.remove(landscape.children[0]);for(let i=solidWorld.length-1;i>=0;i--){if(!solidWorld[i].userData.baseHouse)solidWorld.splice(i,1);}}
 function pillar(x,z,h,c){
   const m=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,h,10),mat(c));m.position.set(x,h/2,z);m.castShadow=true;landscape.add(m);return m;
 }
