@@ -208,7 +208,7 @@ function graffitiTexture(label,primary,secondary,accent){
   return new THREE.CanvasTexture(cv);
 }
 function graffitiWall(x,z,w,h,rot,label,primary,secondary,accent,stone=0x5d5a55){
-  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;g.userData.solid=true;
   const wall=new THREE.Mesh(new THREE.BoxGeometry(w,h,.42),mat(stone));wall.position.y=h/2;wall.castShadow=true;wall.receiveShadow=true;
   wall.userData.solid=true;wall.userData.collision={w,d:.42};g.add(wall);
   solidWorld.push(g);
