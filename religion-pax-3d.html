@@ -245,7 +245,29 @@ function npc(x,z,c,name,txt){
   const eyeMat=mat(0x151515);[-.1,.1].forEach(xx=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),eyeMat);e.position.set(xx,1.84,.29);g.add(e)});
   const scarf=new THREE.Mesh(new THREE.TorusGeometry(.3,.045,6,18),mat(0xf0c46c));scarf.rotation.x=Math.PI/2;scarf.position.y=1.48;g.add(scarf);
   const marker=new THREE.Mesh(new THREE.OctahedronGeometry(.13),mat(0xf2c66e));marker.position.y=2.35;marker.rotation.y=Math.PI/4;marker.userData.isMarker=true;g.add(marker);
-  g.userData={name,txt};scene.add(g);return g
+  g.userData={name,txt,anim:{legs,legL,legR,armL,armR,torso,head,scarf,marker,phase:Math.random()*Math.PI*2,originX:x,originZ:z,walkRadius:.45,speed:.7}};scene.add(g);return g
+}
+function animateNPC(npc,t,dt){
+  const a=npc.userData.anim;if(!a)return;
+  const time=t*.001*a.speed+a.phase;
+  const walk=Math.sin(time);
+  const step=Math.sin(time*2.0);
+  npc.position.x=a.originX+Math.sin(time*.7)*a.walkRadius;
+  npc.position.z=a.originZ+Math.cos(time*.55)*a.walkRadius*.55;
+  npc.rotation.y=Math.atan2(
+    Math.cos(time*.7)*a.walkRadius*.7,
+    -Math.sin(time*.55)*a.walkRadius*.55
+  );
+  a.legL.rotation.x=step*.22;a.legR.rotation.x=-step*.22;
+  a.armL.rotation.z=-.12+step*.055;a.armR.rotation.z=.12-step*.055;
+  a.armL.rotation.x=-step*.18;a.armR.rotation.x=step*.18;
+  a.torso.position.y=1.05+Math.abs(Math.sin(time*2.0))*.018;
+  a.torso.scale.y=1+Math.sin(time*2.0)*.012;
+  a.head.rotation.y=Math.sin(time*.9)*.08;
+  a.head.rotation.x=Math.sin(time*1.3)*.025;
+  a.scarf.rotation.z=Math.sin(time*1.7)*.035;
+  a.marker.position.y=2.35+Math.sin(time*2.2)*.07;
+  a.marker.rotation.y+=dt*1.8;
 }
 const noa=npc(-3,4,0xd9b15f,'Noa','Bonjour ! Pour commencer, prépare la lumière du vendredi avec moi. Observe la place et trouve les deux petits objets nécessaires.');
 const sara=npc(5,-3,0x9eb7dd,'Sara','Ici, on aime poser des questions. Dans cette maison, plusieurs interprétations peuvent être discutées avec respect.');
@@ -483,7 +505,7 @@ document.getElementById('endingReplay').onclick=()=>{clearProgress();location.re
 document.getElementById('start').onclick=()=>{active=true;showHarmosStory();document.getElementById('intro').remove();updateQuest();say('Journal','Entre dans la cité, observe les lieux et commence avec Noa.');};
 document.getElementById('endingReplay').onclick=()=>location.reload();
 window.__paxBoot.phase='D4 — lancement de la boucle 3D';
-function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;if(active){movePlayer(dt);nearest();const horizontal=Math.cos(cameraPitch)*cameraDistance;const target=new THREE.Vector3(player.position.x+Math.sin(cameraYaw)*horizontal,player.position.y+2.2+Math.sin(cameraPitch)*cameraDistance,player.position.z+Math.cos(cameraYaw)*horizontal);camera.position.lerp(target,.12);camera.lookAt(player.position.x,1.05,player.position.z);npcs.forEach((n,i)=>n.position.y=Math.sin(t*.002+i)*.03);purimPieces.forEach((p,i)=>{if(p.visible)p.rotation.y+=dt*(1+i*.1)});renderer.render(scene,camera)}else{camera.position.set(0,10,20);camera.lookAt(0,0,0);renderer.render(scene,camera)}}loop(0);
+function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;if(active){movePlayer(dt);nearest();const horizontal=Math.cos(cameraPitch)*cameraDistance;const target=new THREE.Vector3(player.position.x+Math.sin(cameraYaw)*horizontal,player.position.y+2.2+Math.sin(cameraPitch)*cameraDistance,player.position.z+Math.cos(cameraYaw)*horizontal);camera.position.lerp(target,.12);camera.lookAt(player.position.x,1.05,player.position.z);npcs.forEach((n)=>animateNPC(n,t,dt));purimPieces.forEach((p,i)=>{if(p.visible)p.rotation.y+=dt*(1+i*.1)});renderer.render(scene,camera)}else{camera.position.set(0,10,20);camera.lookAt(0,0,0);renderer.render(scene,camera)}}loop(0);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 window.__paxBoot.phase='D5 — monde 3D prêt, arrêt du loader';window.__paxBoot.finished=true;finishLoading();
 }catch(error){
