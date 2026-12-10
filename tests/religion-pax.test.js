@@ -13,9 +13,13 @@ for (const [index, code] of scripts.entries()) {
   }
 }
 
-assert.match(html, /const PROGRESS_KEY='religion-pax-progress-v2'/);
+assert.match(html, /const PROGRESS_KEY='religion-pax-progress-v3'/);
 assert.match(html, /localStorage\.setItem\(PROGRESS_KEY/);
 assert.match(html, /localStorage\.getItem\(PROGRESS_KEY/);
+assert.match(html, /version:3/);
+assert.match(html, /position:\{x:player\.position\.x,y:player\.position\.y,z:player\.position\.z\}/);
+assert.match(html, /saved\.position&&Number\.isFinite\(saved\.position\.x\)/);
+assert.match(html, /function clearProgress\(\)/);
 assert.match(html, /function shuffleOptions\(options\)/);
 assert.match(html, /Math\.floor\(Math\.random\(\)\*\(i\+1\)\)/);
 assert.match(html, /function playDungeonTransition\(nextIndex\)/);
