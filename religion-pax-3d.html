@@ -188,6 +188,51 @@ function arch(x,z,w,h,c=0xb99b72){
 function mountain(x,z,w,h,c){
   const m=new THREE.Mesh(new THREE.ConeGeometry(w,h,5),mat(c));m.position.set(x,h/2,z);m.rotation.y=.3;m.castShadow=true;landscape.add(m);return m;
 }
+function graffitiTexture(label,primary,secondary,accent){
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=512;
+  const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.save();ctx.translate(512,270);ctx.rotate(-.035);
+  ctx.globalAlpha=.16;ctx.fillStyle='#111';ctx.beginPath();ctx.ellipse(0,15,405,155,0,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.95;ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.font='900 176px Impact, Arial Black, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.lineWidth=34;ctx.strokeStyle='#15171b';ctx.strokeText(label,0,0);
+  const grad=ctx.createLinearGradient(-250,-100,250,100);grad.addColorStop(0,primary);grad.addColorStop(.52,accent);grad.addColorStop(1,secondary);
+  ctx.fillStyle=grad;ctx.fillText(label,0,0);
+  ctx.lineWidth=7;ctx.strokeStyle='rgba(255,255,255,.55)';ctx.globalAlpha=.72;ctx.strokeText(label,-3,-5);
+  ctx.globalAlpha=.9;ctx.strokeStyle=primary;ctx.lineWidth=13;
+  for(let i=0;i<9;i++){const x=-285+i*70+(i%2)*9;const y=108+(i%3)*7;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3,y+22+(i%4)*13);ctx.stroke();}
+  ctx.globalAlpha=.28;ctx.fillStyle=accent;
+  for(let i=0;i<150;i++){const x=-430+Math.random()*860,y=-180+Math.random()*360,r=.7+Math.random()*3.2;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=.8;ctx.strokeStyle=secondary;ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(-410,145);ctx.quadraticCurveTo(-250,205,-70,145);ctx.quadraticCurveTo(100,92,405,155);ctx.stroke();
+  ctx.restore();
+  return new THREE.CanvasTexture(cv);
+}
+function graffitiWall(x,z,w,h,rot,label,primary,secondary,accent,stone=0x5d5a55){
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;
+  const wall=new THREE.Mesh(new THREE.BoxGeometry(w,h,.42),mat(stone));wall.position.y=h/2;wall.castShadow=true;wall.receiveShadow=true;
+  wall.userData.solid=true;wall.userData.collision={w,d:.42};g.add(wall);
+  solidWorld.push(g);
+  const tex=graffitiTexture(label,primary,secondary,accent);tex.colorSpace=THREE.SRGBColorSpace;
+  const decal=new THREE.Mesh(new THREE.PlaneGeometry(w*.78,h*.58),new THREE.MeshStandardMaterial({map:tex,transparent:true,roughness:.88,metalness:0,depthWrite:false,side:THREE.DoubleSide}));
+  decal.position.set(0,h*.53,.221);decal.castShadow=false;decal.receiveShadow=false;g.add(decal);
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(w*.82,.045,.035),mat(0x252326));frame.position.set(0,.17,.225);g.add(frame);
+  landscape.add(g);return g;
+}
+function applyGraffitiSet(index){
+  if(index===0){
+    graffitiWall(-13,-7,7,3.8,0,'PAX',0xd65b45,0xf0c86b,0x6da4d7,0x8c806f);
+    graffitiWall(12,-5,6.5,3.5,Math.PI,'HARMOS',0x5c9bd6,0xe5b957,0xd66a52,0x73695f);
+  }else if(index===1){
+    graffitiWall(-12,-7,6.8,3.7,0,'PAX',0x3fc5a6,0xf0bd57,0xe36b7d,0x735b4b);
+    graffitiWall(11,4,6.2,3.5,Math.PI/2,'PAX',0x55a7e8,0xf0c65e,0xd95d62,0x765d4d);
+  }else if(index===2){
+    graffitiWall(-12,-5,7.2,3.8,0,'PAX',0xe55d4e,0x5b8fd1,0xf0c56c,0x76736b);
+    graffitiWall(12,5,6.4,3.5,Math.PI,'HARMOS',0x8b66d9,0x5dbb83,0xf0b95c,0x77736a);
+  }else{
+    graffitiWall(-12,-5,7,3.8,0,'PAX',0x4cae8c,0x5b8ed4,0xe4b85c,0x536257);
+    graffitiWall(12,5,6.6,3.5,Math.PI,'ZEN',0x4b8ccf,0x9bcf78,0xe5b65c,0x536254);
+  }
+}
 function applyDungeonLandscape(index){
   clearLandscape();
   baseHouses.forEach(h=>h.visible=false);
@@ -229,6 +274,7 @@ function applyDungeonLandscape(index){
     temple(0,-11,7,5,3.1,0x9b7c63,0x3b5547);
     for(let i=0;i<6;i++)lantern(-12+i*5,4,0xdba95b);
     for(let i=0;i<4;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.6,.7,.08,16),mat(0x4e7892));l.position.set(-9+i*6,.08,-3+(i%2)*3);landscape.add(l);}
+    applyGraffitiSet(index);
   }
 }
 function npc(x,z,c,name,txt){
