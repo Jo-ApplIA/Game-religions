@@ -160,7 +160,11 @@ house(0,-8,8,5,0x61707a,0x303a47,0xd3e7f3,0x46525b,2);
 const landscape=new THREE.Group();landscape.name='PAX_DUNGEON_LANDSCAPE';scene.add(landscape);
 function clearLandscape(){while(landscape.children.length)landscape.remove(landscape.children[0]);for(let i=solidWorld.length-1;i>=0;i--){if(!solidWorld[i].userData.baseHouse)solidWorld.splice(i,1);}}
 function pillar(x,z,h,c){
-  const m=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,h,10),mat(c));m.position.set(x,h/2,z);m.castShadow=true;landscape.add(m);return m;
+  const g=new THREE.Group();g.position.set(x,0,z);
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,h,12),mat(c));shaft.position.y=h/2;shaft.castShadow=true;g.add(shaft);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(.62,.12,.62),mat(c));cap.position.y=h-.06;g.add(cap);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.38,.42,.12,12),mat(c));base.position.y=.06;g.add(base);
+  landscape.add(g);return g;
 }
 function tree(x,z,leaf=0x456b42,trunk=0x5b402c,scale=1){
   const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);
@@ -172,28 +176,44 @@ function tree(x,z,leaf=0x456b42,trunk=0x5b402c,scale=1){
 function lantern(x,z,c=0xe6b85d){
   const g=new THREE.Group();g.position.set(x,0,z);
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,1.7,8),mat(0x28252a));pole.position.y=.85;g.add(pole);
-  const glow=new THREE.Mesh(new THREE.OctahedronGeometry(.2),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.2,roughness:.5}));glow.position.y=1.55;g.add(glow);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.42,.055,.055),mat(0x28252a));arm.position.set(.2,1.53,0);g.add(arm);
+  const glow=new THREE.Mesh(new THREE.OctahedronGeometry(.2),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.35,roughness:.45}));glow.position.set(.4,1.4,0);g.add(glow);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(.27,.18,6),mat(0x39323a));cap.position.set(.4,1.63,0);g.add(cap);
   landscape.add(g);return g;
 }
 function dome(x,z,r,c){
   const g=new THREE.Group();g.position.set(x,0,z);
-  const d=new THREE.Mesh(new THREE.SphereGeometry(r,20,12,0,Math.PI*2,0,Math.PI/2),mat(c));d.position.y=r*.82;d.scale.y=.8;d.castShadow=true;g.add(d);
-  const fin=new THREE.Mesh(new THREE.ConeGeometry(.09,.5,8),mat(0xe4c56f));fin.position.y=r*1.65;g.add(fin);
+  const drum=new THREE.Mesh(new THREE.CylinderGeometry(r*.88,r*.95,r*.45,20),mat(0x9a8b78));drum.position.y=r*.23;drum.castShadow=true;g.add(drum);
+  const d=new THREE.Mesh(new THREE.SphereGeometry(r,24,16,0,Math.PI*2,0,Math.PI/2),mat(c));d.position.y=r*.67;d.scale.y=.86;d.castShadow=true;g.add(d);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.18,12),mat(0xd0b05f));neck.position.y=r*1.48;g.add(neck);
+  const fin=new THREE.Mesh(new THREE.ConeGeometry(.1,.55,10),mat(0xe4c56f));fin.position.y=r*1.78;g.add(fin);
   landscape.add(g);return g;
 }
 function temple(x,z,w,d,h,wall,roof){
   const g=new THREE.Group();g.position.set(x,0,z);g.userData.solid=true;g.userData.collision={w,d};solidWorld.push(g);
-  const base=new THREE.Mesh(new THREE.BoxGeometry(w,d,h),mat(wall));base.position.y=h/2;base.castShadow=true;g.add(base);
-  const r=new THREE.Mesh(new THREE.ConeGeometry(w*.72,h*.45,4),mat(roof));r.position.y=h+h*.22;r.rotation.y=Math.PI/4;r.castShadow=true;g.add(r);
-  const door=new THREE.Mesh(new THREE.BoxGeometry(w*.22,.95,.08),mat(0x3a2925));door.position.set(0,.48,-d/2-.05);g.add(door);
+  const base=new THREE.Mesh(new THREE.BoxGeometry(w,d,h),mat(wall));base.position.y=h/2;base.castShadow=true;base.receiveShadow=true;g.add(base);
+  const plinth=new THREE.Mesh(new THREE.BoxGeometry(w+.5,d+.5,.25),mat(0x82766b));plinth.position.y=.125;plinth.castShadow=true;g.add(plinth);
+  const r=new THREE.Mesh(new THREE.ConeGeometry(w*.72,h*.45,6),mat(roof));r.position.y=h+h*.22;r.rotation.y=Math.PI/6;r.castShadow=true;g.add(r);
+  const roofCap=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,.42,8),mat(roof));roofCap.position.y=h+h*.45+.05;g.add(roofCap);
+  const frontZ=-d/2-.06;
+  const door=new THREE.Mesh(new THREE.BoxGeometry(w*.22,.95,.08),mat(0x3a2925));door.position.set(0,.48,frontZ);door.castShadow=true;g.add(door);
+  for(const xx of [-w*.28,w*.28]){
+    const col=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,h*.72,10),mat(0xb7a58d));col.position.set(xx,.43,frontZ-.08);col.castShadow=true;g.add(col);
+    const cap=new THREE.Mesh(new THREE.BoxGeometry(.34,.1,.34),mat(0xb7a58d));cap.position.set(xx,h*.79,frontZ-.08);g.add(cap);
+    const win=new THREE.Mesh(new THREE.BoxGeometry(.34,.7,.06),mat(0x9ec4d7));win.position.set(xx,h*.62,-d/2-.025);g.add(win);
+  }
+  const steps=[.65,.42,.2];steps.forEach((ww,i)=>{const s=new THREE.Mesh(new THREE.BoxGeometry(w*.42*ww,.12,.42*(i+1)),mat(0x7d746a));s.position.set(0,.06+i*.12,frontZ-.18-i*.14);s.castShadow=true;g.add(s);});
   landscape.add(g);return g;
 }
 function arch(x,z,w,h,c=0xb99b72){
   const g=new THREE.Group();g.position.set(x,0,z);
-  const left=new THREE.Mesh(new THREE.BoxGeometry(.35,h,.4),mat(c)),right=left.clone();
+  const stone=mat(c);
+  const left=new THREE.Mesh(new THREE.BoxGeometry(.42,h,.5),stone),right=left.clone();
   left.position.set(-w/2,.5*h,0);right.position.set(w/2,.5*h,0);
-  const top=new THREE.Mesh(new THREE.TorusGeometry(w/2,.18,8,20,Math.PI),mat(c));top.rotation.z=Math.PI;top.position.y=h;
-  g.add(left,right,top);landscape.add(g);return g;
+  left.castShadow=right.castShadow=true;
+  const top=new THREE.Mesh(new THREE.TorusGeometry(w/2,.21,10,24,Math.PI),stone);top.rotation.z=Math.PI;top.position.y=h;top.castShadow=true;
+  const keystone=new THREE.Mesh(new THREE.BoxGeometry(.5,.42,.55),stone);keystone.position.set(0,h-.08,0);keystone.rotation.z=Math.PI/4;keystone.castShadow=true;
+  g.add(left,right,top,keystone);landscape.add(g);return g;
 }
 function mountain(x,z,w,h,c){
   const m=new THREE.Mesh(new THREE.ConeGeometry(w,h,7),mat(c));m.position.set(x,h/2-.15,z);m.rotation.y=.3;m.castShadow=true;m.receiveShadow=true;landscape.add(m);return m;
