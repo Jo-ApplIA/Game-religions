@@ -72,11 +72,11 @@ setTimeout(function(){
   if(window.__paxBoot && !window.__paxBoot.finished){
     window.__paxBoot.showError(
       window.__paxBoot.started?'ERR-BOOT-TIMEOUT':'ERR-SCRIPT-NOT-EXECUTED',
-      window.__paxBoot.started?'Le démarrage du monde 3D dépasse 8 secondes.':'Le script principal ne s’est pas exécuté correctement.',
+      window.__paxBoot.started?'Le démarrage du monde 3D dépasse 15 secondes.':'Le script principal ne s’est pas exécuté correctement.',
       'Dernière phase : '+window.__paxBoot.phase
     );
   }
-},8000);
+},15000);
 </script><div class="loader-card"><img src="static/chargement.gif" alt="Chargement de Religion Pax"><div class="loader-text">Chargement de la cité…</div><div class="loader-sub">Préparation du monde 3D</div></div></div>
 <div id="ending" aria-live="assertive"><div class="ending-inner"><div class="ending-orbit"><span class="ending-key" style="--a:0deg">TRANSMISSION</span><span class="ending-key" style="--a:90deg">GÉNÉROSITÉ</span><span class="ending-key" style="--a:180deg">AMOUR</span><span class="ending-key" style="--a:270deg">SAGESSE</span></div><div class="ending-heart">♥</div><div class="ending-title">HARMOS EST ACQUITTÉ</div><div class="ending-sub">Les quatre clés sont enfin réunies. Les communautés découvrent qu’elles ne peuvent pas vivre les unes sans les autres.</div><div class="ending-final">L’AMOUR EST ROI · LA PAIX EST POSSIBLE</div><button class="ending-replay" id="endingReplay" type="button">REJOUER L’AVENTURE</button></div></div><div id="dungeonTransition" aria-live="assertive"><div class="transition-inner"><div class="transition-symbol" id="transitionSymbol">✦</div><div class="transition-kicker" id="transitionKicker">DONJON TERMINÉ</div><div class="transition-title" id="transitionTitle">Victoire</div><div class="transition-sub" id="transitionSub">Harmos a franchi cette épreuve.</div><div class="transition-bar"><i></i></div></div></div><div id="hud"><div class="title">RELIGION PAX — DONJON 1/4</div><div class="panel" role="region" aria-label="Informations de mission">Mission : <strong id="mission">Explore la cité et rencontre Noa.</strong><div><span class="pill">Quêtes : <span id="quests">0</span>/5</span><span class="pill">Objets : <span id="items">0</span>/4</span><span class="pill">Zone : <span id="zone">Entrée de la cité</span></span></div><div class="small">Déplacement : ZQSD / flèches · E pour parler ou agir · souris pour observer</div><div id="interactionHint" class="small" aria-live="polite">Aucune interaction à proximité.</div></div></div>
 <div id="dialog"><div class="dialog-name" id="dname"></div><div id="dtext"></div></div>
@@ -106,10 +106,10 @@ try{
 window.__paxBoot.phase='D1 — création de la scène';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07101d);scene.fog=new THREE.Fog(0x07101d,16,62);
 window.__paxBoot.phase='D2 — création du renderer WebGL';
-const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xbad7ff,0x18202d,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(8,14,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.near=.5;sun.shadow.camera.far=70;sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;sun.shadow.bias=-0.00015;scene.add(sun);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);const isMobile=matchMedia('(max-width:799px)').matches||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=isMobile?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xbad7ff,0x18202d,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(8,14,7);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?1024:1536,isMobile?1024:1536);sun.shadow.camera.near=.5;sun.shadow.camera.far=70;sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;sun.shadow.bias=-0.00015;scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.72,metalness:.02});window.__paxBoot.phase='D3 — création du décor';
-const groundGeo=new THREE.PlaneGeometry(70,70,32,32);groundGeo.rotateX(-Math.PI/2);
+const groundSegments=isMobile?20:32;const groundGeo=new THREE.PlaneGeometry(70,70,groundSegments,groundSegments);groundGeo.rotateX(-Math.PI/2);
 const groundPos=groundGeo.attributes.position;
 for(let i=0;i<groundPos.count;i++){
   const x=groundPos.getX(i),z=groundPos.getZ(i);
@@ -269,7 +269,7 @@ function scatterField(index){
     [0x477149,0x5f8052,0x7d694d],
     [0x2d5945,0x3c6b50,0x6d6450]
   ][index];
-  for(let i=0;i<18;i++){
+  for(let i=0;i<(isMobile?10:18);i++){
     const x=-16+(i*7.37)%32,z=-15+(i*11.11)%29;
     if(Math.abs(x)<4.8)continue;
     rock(x,z,.45+(i%3)*.14,palettes[2]);
@@ -280,13 +280,13 @@ function scatterField(index){
 const graffitiLayer=new THREE.Group();graffitiLayer.name='PAX_GRAFFITI_LAYER';landscape.add(graffitiLayer);
 function clearGraffiti(){while(graffitiLayer.children.length)graffitiLayer.remove(graffitiLayer.children[0]);}
 function graffitiTexture(label,primary,secondary,accent){
-  const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
+  const cv=document.createElement('canvas');cv.width=512;cv.height=256;const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);ctx.scale(.5,.5);
   ctx.save();ctx.translate(512,270);ctx.rotate(-.035);ctx.globalAlpha=.16;ctx.fillStyle='#111';ctx.beginPath();ctx.ellipse(0,15,405,155,0,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=.95;ctx.lineJoin='round';ctx.lineCap='round';ctx.font='900 176px Impact, Arial Black, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=34;ctx.strokeStyle='#15171b';ctx.strokeText(label,0,0);
   const grad=ctx.createLinearGradient(-250,-100,250,100);grad.addColorStop(0,primary);grad.addColorStop(.52,accent);grad.addColorStop(1,secondary);ctx.fillStyle=grad;ctx.fillText(label,0,0);
   ctx.lineWidth=7;ctx.strokeStyle='rgba(255,255,255,.55)';ctx.globalAlpha=.72;ctx.strokeText(label,-3,-5);ctx.globalAlpha=.9;ctx.strokeStyle=primary;ctx.lineWidth=13;
   for(let i=0;i<9;i++){const x=-285+i*70+(i%2)*9,y=108+(i%3)*7;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3,y+22+(i%4)*13);ctx.stroke();}
-  ctx.globalAlpha=.28;ctx.fillStyle=accent;for(let i=0;i<150;i++){const x=-430+Math.random()*860,y=-180+Math.random()*360,r=.7+Math.random()*3.2;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=.28;ctx.fillStyle=accent;for(let i=0;i<60;i++){const x=-430+Math.random()*860,y=-180+Math.random()*360,r=.7+Math.random()*3.2;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
   ctx.globalAlpha=.8;ctx.strokeStyle=secondary;ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(-410,145);ctx.quadraticCurveTo(-250,205,-70,145);ctx.quadraticCurveTo(100,92,405,155);ctx.stroke();ctx.restore();return new THREE.CanvasTexture(cv);
 }
 function graffitiWall(x,z,w,h,rot,label,primary,secondary,accent,stone=0x5d5a55){
@@ -314,23 +314,23 @@ function applyDungeonLandscape(index){
     // Jérusalem / Méditerranée orientale : pierre, oliviers, ruelles et lumière de Shabbat.
     set(0x07121d,0x0b1720,0x4c4a43,0x82735d);
     sun.position.set(-10,16,5);sun.color.setHex(0xffefd0);sun.intensity=2.0;
-    for(let i=0;i<7;i++)tree(-14+i*4,-11+(i%2)*2,0x5f7046,0x5b432c,.9);
-    for(let i=0;i<5;i++)lantern(-14+i*7,8,0xe7bd65);
-    for(let i=0;i<4;i++)arch(-13+i*8,-2,2.4,2.8,0xb7a27e);
+    for(let i=0;i<(isMobile?4:7);i++)tree(-14+i*4,-11+(i%2)*2,0x5f7046,0x5b432c,.9);
+    for(let i=0;i<(isMobile?3:5);i++)lantern(-14+i*7,8,0xe7bd65);
+    for(let i=0;i<(isMobile?2:4);i++)arch(-13+i*8,-2,2.4,2.8,0xb7a27e);
     temple(0,-13,6,4,2.5,0xb9a98c,0x6f6250);
     stonePath(0,-6,8,2.4,Math.PI/2,0x887b66);
     pond(6,-2,3.8,2.4,0x577a76);
     fence(-11,5,7,.2,0x644d35);
     banner(-11,8,3.4,1.1,0xc94f4f);banner(-4,8,3.4,1.1,0xd7b05e);
-    for(let i=0;i<5;i++)shrub(-14+i*6,5+(i%2)*1.5,.9,0x637b4a);
+    for(let i=0;i<(isMobile?3:5);i++)shrub(-14+i*6,5+(i%2)*1.5,.9,0x637b4a);
   }else if(index===1){
     // Grande ville de pèlerinage inspirée du Moyen-Orient : cour, minaret, palmiers et lanternes.
     set(0x1b1020,0x281a1d,0x70553f,0x9a7954);
     sun.position.set(10,18,-8);sun.color.setHex(0xffd39b);sun.intensity=2.25;
-    for(let i=0;i<6;i++)tree(-14+i*5,-12+(i%3)*2,0x3f754e,0x65472f,1);
+    for(let i=0;i<(isMobile?4:6);i++)tree(-14+i*5,-12+(i%3)*2,0x3f754e,0x65472f,1);
     dome(0,-10,2.5,0x5b6e87);pillar(4,-10,7,0xb39a74);dome(4,-10,1.05,0x5f7893);
-    for(let i=0;i<8;i++)lantern(-15+(i%4)*10,-2+Math.floor(i/4)*7,0xf2bd61);
-    for(let i=0;i<3;i++)arch(-12+i*12,6,3,3.2,0xb68b63);
+    for(let i=0;i<(isMobile?5:8);i++)lantern(-15+(i%4)*10,-2+Math.floor(i/4)*7,0xf2bd61);
+    for(let i=0;i<(isMobile?2:3);i++)arch(-12+i*12,6,3,3.2,0xb68b63);
     stonePath(0,1,7,2.3,Math.PI/2,0xa48a65);
     pond(-6,-7,4.4,2.5,0x456f7a);
     for(let i=0;i<4;i++)banner(-12+i*8,9,3.1,1.0,[0xd66a52,0xe2c05d,0x4d9ac8,0x63b27d][i]);
@@ -340,7 +340,7 @@ function applyDungeonLandscape(index){
     // Village européen : place pavée, petite église, clocher et vergers.
     set(0x101a24,0x17232b,0x4a514c,0x766b5b);
     sun.position.set(-6,18,10);sun.color.setHex(0xfff0cf);sun.intensity=2.15;
-    for(let i=0;i<8;i++)tree(-15+(i%4)*10,-12+Math.floor(i/4)*18,0x416b46,0x55402d,1.05);
+    for(let i=0;i<(isMobile?5:8);i++)tree(-15+(i%4)*10,-12+Math.floor(i/4)*18,0x416b46,0x55402d,1.05);
     temple(0,-10,7,5,3.2,0xc3b7a3,0x5b5960);
     const tower=new THREE.Mesh(new THREE.BoxGeometry(1.3,5.2,1.3),mat(0xb7ad9c));tower.position.set(3.2,2.6,-10);tower.castShadow=true;tower.userData.solid=true;tower.userData.collision={w:1.3,d:1.3};solidWorld.push(tower);landscape.add(tower);
     const spire=new THREE.Mesh(new THREE.ConeGeometry(.95,2.1,4),mat(0x4c4a51));spire.position.set(3.2,6.2,-10);spire.rotation.y=Math.PI/4;landscape.add(spire);
