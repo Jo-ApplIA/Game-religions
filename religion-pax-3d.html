@@ -280,6 +280,8 @@ function scatterField(index){
 const graffitiLayer=new THREE.Group();graffitiLayer.name='PAX_GRAFFITI_LAYER';landscape.add(graffitiLayer);
 function clearGraffiti(){while(graffitiLayer.children.length)graffitiLayer.remove(graffitiLayer.children[0]);}
 function graffitiTexture(label,primary,secondary,accent){
+  const cssColor=v=>typeof v==='number'?'#'+v.toString(16).padStart(6,'0'):v;
+  primary=cssColor(primary);secondary=cssColor(secondary);accent=cssColor(accent);
   const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
   ctx.save();ctx.translate(512,270);ctx.rotate(-.035);ctx.globalAlpha=.16;ctx.fillStyle='#111';ctx.beginPath();ctx.ellipse(0,15,405,155,0,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=.95;ctx.lineJoin='round';ctx.lineCap='round';ctx.font='900 176px Impact, Arial Black, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=34;ctx.strokeStyle='#15171b';ctx.strokeText(label,0,0);
