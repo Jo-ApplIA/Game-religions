@@ -106,9 +106,9 @@ try{
 window.__paxBoot.phase='D1 — création de la scène';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07101d);scene.fog=new THREE.Fog(0x07101d,16,62);
 window.__paxBoot.phase='D2 — création du renderer WebGL';
-const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xbad7ff,0x18202d,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(8,14,7);sun.castShadow=true;scene.add(sun);
-const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});window.__paxBoot.phase='D3 — création du décor';
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xbad7ff,0x18202d,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(8,14,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.near=.5;sun.shadow.camera.far=70;sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;sun.shadow.bias=-0.00015;scene.add(sun);
+const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.72,metalness:.02});window.__paxBoot.phase='D3 — création du décor';
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(70,70),mat(0x263328));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const path=new THREE.Mesh(new THREE.PlaneGeometry(9,60),mat(0x6a6255));path.rotation.x=-Math.PI/2;path.position.y=.01;scene.add(path);
 const player=new THREE.Group();
@@ -126,9 +126,9 @@ function box(x,z,w,d,h,c,extra={}){const m=new THREE.Mesh(new THREE.BoxGeometry(
 function roof(x,z,w,d,c){const g=new THREE.Group();const r=1.05;const roofMat=mat(c);const left=new THREE.Mesh(new THREE.BoxGeometry(w*.74,.22,d+1),roofMat);const right=left.clone();left.position.set(-w*.18,3.35,0);right.position.set(w*.18,3.35,0);left.rotation.z=-Math.PI*.13;right.rotation.z=Math.PI*.13;left.castShadow=right.castShadow=true;g.add(left,right);g.position.set(x,0,z);scene.add(g);return g}
 function windowPanel(x,y,z,c){const frame=mat(0x2a2022),glass=mat(c);const g=new THREE.Group();const outer=new THREE.Mesh(new THREE.BoxGeometry(.78,.82,.08),frame);outer.castShadow=true;g.add(outer);const pane=new THREE.Mesh(new THREE.BoxGeometry(.58,.62,.09),glass);pane.position.z=-.055;g.add(pane);const mullion1=new THREE.Mesh(new THREE.BoxGeometry(.06,.68,.1),frame);const mullion2=new THREE.Mesh(new THREE.BoxGeometry(.68,.06,.1),frame);mullion1.position.z=-.11;mullion2.position.z=-.11;g.add(mullion1,mullion2);g.position.set(x,y,z);return g}
 function doorPanel(x,y,z,c){const g=new THREE.Group();const d=new THREE.Mesh(new THREE.BoxGeometry(.95,1.75,.12),mat(c));d.castShadow=true;g.add(d);const knob=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),mat(0xf1cf7c));knob.position.set(.28,0,.1);g.add(knob);g.position.set(x,y,z);return g}
-const baseHouses=[];
+const baseHouses=[];const solidWorld=[];
 function house(x,z,w,d,wall,roofColor,windowColor,accent,story=1){
-  const g=new THREE.Group();g.position.set(x,0,z);g.userData.baseHouse=true;baseHouses.push(g);
+  const g=new THREE.Group();g.position.set(x,0,z);g.userData.baseHouse=true;g.userData.solid=true;g.userData.collision={w,d};baseHouses.push(g);solidWorld.push(g);
   const base=new THREE.Mesh(new THREE.BoxGeometry(w,d,2.7+story*.55),mat(wall));base.position.y=(2.7+story*.55)/2;base.castShadow=true;base.receiveShadow=true;g.add(base);
   const roofTop=new THREE.Group();const rh=3.45+story*.55;const roofMat=mat(roofColor);
   const a=new THREE.Mesh(new THREE.BoxGeometry(w*.78,.24,d+1.15),roofMat),b=a.clone();a.position.set(-w*.2,rh,0);b.position.set(w*.2,rh,0);a.rotation.z=-.15;b.rotation.z=.15;a.castShadow=b.castShadow=true;roofTop.add(a,b);g.add(roofTop);
@@ -172,7 +172,7 @@ function dome(x,z,r,c){
   landscape.add(g);return g;
 }
 function temple(x,z,w,d,h,wall,roof){
-  const g=new THREE.Group();g.position.set(x,0,z);
+  const g=new THREE.Group();g.position.set(x,0,z);g.userData.solid=true;g.userData.collision={w,d};solidWorld.push(g);
   const base=new THREE.Mesh(new THREE.BoxGeometry(w,d,h),mat(wall));base.position.y=h/2;base.castShadow=true;g.add(base);
   const r=new THREE.Mesh(new THREE.ConeGeometry(w*.72,h*.45,4),mat(roof));r.position.y=h+h*.22;r.rotation.y=Math.PI/4;r.castShadow=true;g.add(r);
   const door=new THREE.Mesh(new THREE.BoxGeometry(w*.22,.95,.08),mat(0x3a2925));door.position.set(0,.48,-d/2-.05);g.add(door);
@@ -217,7 +217,7 @@ function applyDungeonLandscape(index){
     sun.position.set(-6,18,10);sun.color.setHex(0xfff0cf);sun.intensity=2.15;
     for(let i=0;i<8;i++)tree(-15+(i%4)*10,-12+Math.floor(i/4)*18,0x416b46,0x55402d,1.05);
     temple(0,-10,7,5,3.2,0xc3b7a3,0x5b5960);
-    const tower=new THREE.Mesh(new THREE.BoxGeometry(1.3,5.2,1.3),mat(0xb7ad9c));tower.position.set(3.2,2.6,-10);tower.castShadow=true;landscape.add(tower);
+    const tower=new THREE.Mesh(new THREE.BoxGeometry(1.3,5.2,1.3),mat(0xb7ad9c));tower.position.set(3.2,2.6,-10);tower.castShadow=true;tower.userData.solid=true;tower.userData.collision={w:1.3,d:1.3};solidWorld.push(tower);landscape.add(tower);
     const spire=new THREE.Mesh(new THREE.ConeGeometry(.95,2.1,4),mat(0x4c4a51));spire.position.set(3.2,6.2,-10);spire.rotation.y=Math.PI/4;landscape.add(spire);
     for(let i=0;i<5;i++)lantern(-13+i*6,7,0xe7c477);
   }else{
@@ -422,7 +422,29 @@ function updateQuest(){
 function interact(){if(!near)return;if(near===noa&&!quests.q1){openTrial(0);return}if(near===sara&&!quests.q2){addTrust(3,'Harmos écoute avant de répondre.');openTrial(1);return}if(near===eli&&!quests.q3){addTrust(4,'Harmos choisit d’aider plutôt que d’accuser.');openTrial(2);return}if(near===prayerSpot&&!quests.q4){openTrial(3);return}if(near===secretGate&&!quests.q5){openTrial(4);return}if(near.userData.type==='prayer'){if(quests.q3&&!quests.q4){quests.q4=true;say('Lieu de prière','La voix et l’unité : écoute, transmission et questions peuvent se rencontrer ici.');updateQuest();}return}if(near.userData.type==='secret'){addTrust(8,'Harmos vérifie les faits avant de condamner.');if(quests.q4&&!quests.q5){quests.q5=true;say('Passage secret','Tu trouves une pièce cachée et un indice : quelqu’un a transformé des rumeurs en certitudes. Il faut vérifier les faits.');updateQuest();}return}if(near.userData.type==='secretClue'){say('Indice','Des traces montrent que la rumeur a été amplifiée après les faits.');return}if(near.userData.name){const n=near.userData.name;if(false){const prepRemaining=items.filter(x=>x.visible&&[0,1].includes(x.userData.i)).length;if(prepRemaining===0){quests.q1=true;say(n,'Merci ! Les deux objets sont prêts. Un temps de repos se prépare aussi par l’attention et la communauté.');updateQuest();}else say(n,'Trouve les deux objets de préparation près des maisons.')}else if(near===sara&&!quests.q2){quests.q2=true;say(n,'Dans cette maison, on peut étudier, questionner et discuter différentes interprétations avec respect.');updateQuest()}else if(near===eli&&!quests.q3){if(quests.justiceFound){quests.q3=true;say(n,'Tu as retrouvé le jeton. La justice peut chercher une réponse qui protège la dignité et l’entraide.');updateQuest()}else say(n,'Le jeton est quelque part près de la place. Trouve-le puis reviens me voir.')}else if(near===purim){say(n,quests.purim===4?'La double quête est terminée !':'Trouve les quatre accessoires colorés cachés dans le quartier.');}else if(near===witness){theft.started=true;say(n,'Commence par observer les traces. Une histoire entendue trop vite n’est pas encore un fait.');}else say(n,near.userData.txt)}}
 const theftClues=[];[[-10,-8],[10,-10],[6,-14]].forEach((p,i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.45,.08,.28),mat(0x4a2d24));m.position.set(p[0],.06,p[1]);m.userData={type:'theftClue',index:i};scene.add(m);theftClues.push(m)});const theftMask=new THREE.Mesh(new THREE.TorusGeometry(.35,.09,8,18),mat(0x11151c));theftMask.position.set(11,-.0,-13);theftMask.userData={type:'theftMask'};scene.add(theftMask);
 function nearest(){near=null;let d=3.0;for(const n of npcs){const x=player.position.distanceTo(n.position);if(x<d){d=x;near=n}}if((!near||d>2.2)&&prayerSpot.visible&&player.position.distanceTo(prayerSpot.position)<1.7){near=prayerSpot;d=1.7}if((!near||d>2.6)&&secretGate.visible&&player.position.distanceTo(secretGate.position)<2){near=secretGate;d=2}if((!near||d>2.0)&&secretClue.visible&&player.position.distanceTo(secretClue.position)<1.6){near=secretClue;d=1.6}for(const it of items){if(it.visible&&player.position.distanceTo(it.position)<1.4){const i=it.userData.i;if(i===2&&quests.q2){it.visible=false;say('Fragment','Une question écrite : plusieurs réponses peuvent être discutées.');}else if(i===0||i===1){it.visible=false;say('Objet','Objet de préparation trouvé.');}else if(i===3){it.visible=false;quests.justiceFound=true;say('Jeton','Un symbole pour la quête de justice. Reviens voir Eli.');}}}for(const p of purimPieces){if(p.visible&&player.position.distanceTo(p.position)<1.4){p.visible=false;quests.purim++;itemEl.textContent=quests.purim;say('Pourim','Accessoire drôle trouvé : '+quests.purim+'/4.');if(quests.purim===4)say('Mina — Pourim','Costume de Pourim terminé ! Quelle allure !')}}if(theft.started&&!theft.done){for(const cl of theftClues){if(cl.visible&&player.position.distanceTo(cl.position)<1.2){cl.visible=false;theft.clues++;say('Trace','Trace '+theft.clues+'/3 vérifiée. Continue à observer.');}}if(theft.clues===3&&!theft.maskFound&&player.position.distanceTo(theftMask.position)<1.5){theft.maskFound=true;theft.done=true;theftMask.visible=false;say('Voleur masqué','Tu as retrouvé le masque et recoupé les trois traces. Observer, écouter, vérifier : maintenant seulement, tu peux agir.');}}if(near){hintEl.textContent='E / bouton E : '+(near.userData.name||'interagir');zoneEl.textContent=near.userData.name||'Lieu secret';}else{hintEl.textContent='Aucune interaction à proximité.';zoneEl.textContent=player.position.z>6?'Entrée de la cité':player.position.z>-6?'Quartier des habitants':player.position.z>-14?'Place centrale':'Passage secret';}}
-function movePlayer(dt){let inputX=(move.d?1:0)-(move.a?1:0),inputZ=(move.s?1:0)-(move.w?1:0);if(!inputX&&!inputZ)return;const l=Math.hypot(inputX,inputZ);inputX/=l;inputZ/=l;const cos=Math.cos(cameraYaw),sin=Math.sin(cameraYaw);const worldX=inputX*cos+inputZ*sin;const worldZ=-inputX*sin+inputZ*cos;const speed=5;player.position.x+=worldX*speed*dt;player.position.z+=worldZ*speed*dt;player.position.x=Math.max(-17,Math.min(17,player.position.x));player.position.z=Math.max(-17,Math.min(17,player.position.z));player.rotation.y=Math.atan2(worldX,worldZ)}
+function blockedAt(x,z){
+  const radius=.42;
+  for(const o of solidWorld){
+    if(!o.visible||!o.userData.solid||!o.userData.collision)continue;
+    const w=o.userData.collision.w/2+radius,d=o.userData.collision.d/2+radius;
+    const dx=Math.abs(x-o.position.x),dz=Math.abs(z-o.position.z);
+    if(dx<w&&dz<d)return true;
+  }
+  return false;
+}
+function movePlayer(dt){
+  let inputX=(move.d?1:0)-(move.a?1:0),inputZ=(move.s?1:0)-(move.w?1:0);
+  if(!inputX&&!inputZ)return;
+  const l=Math.hypot(inputX,inputZ);inputX/=l;inputZ/=l;
+  const cos=Math.cos(cameraYaw),sin=Math.sin(cameraYaw);
+  const worldX=inputX*cos+inputZ*sin,worldZ=-inputX*sin+inputZ*cos;
+  const speed=5,step=speed*dt;
+  const nextX=Math.max(-17,Math.min(17,player.position.x+worldX*step));
+  const nextZ=Math.max(-17,Math.min(17,player.position.z+worldZ*step));
+  if(!blockedAt(nextX,player.position.z))player.position.x=nextX;
+  if(!blockedAt(player.position.x,nextZ))player.position.z=nextZ;
+  if(Math.abs(worldX)+Math.abs(worldZ)>.01)player.rotation.y=Math.atan2(worldX,worldZ);
+}
 const keyMap={w:'w',a:'a',s:'s',d:'d',arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'};
 addEventListener('keydown',e=>{const k=keyMap[e.key.toLowerCase()];if(k){move[k]=true;e.preventDefault()}if(e.key.toLowerCase()==='e')interact()});
 addEventListener('keyup',e=>{const k=keyMap[e.key.toLowerCase()];if(k){move[k]=false;e.preventDefault()}});
